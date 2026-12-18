@@ -132,7 +132,7 @@ async function main() {
     const before = await nav();
     const r = await send(kp, await repayOp(fid, period, inp.amountDue, art.proof), `repay ${who} ${period} (ZK verified on-chain)`);
     const after = await nav();
-    say(`   ✔ on-chain ZK verification + waterfall · simulated CPU ${r.cpuInsns ? (r.cpuInsns / 1e6).toFixed(0) + "M insns" : "n/a"} · paid ${fmt(inp.amountDue)} · ΔSenior ${fmt(after.senior - before.senior)} ΔJunior ${fmt(after.junior - before.junior)} NAV change from income)`);
+    say(`   ✔ on-chain ZK verification + waterfall · simulated CPU ${r.cpuInsns ? (r.cpuInsns / 1e6).toFixed(0) + "M insns" : "n/a"} · paid ${fmt(inp.amountDue)} · ΔSenior ${fmt(after.senior - before.senior)} ΔJunior ${fmt(after.junior - before.junior)} (NAV change from income)`);
     return art;
   };
 
