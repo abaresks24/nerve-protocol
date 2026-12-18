@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = ["crates/interfaces", "contracts/revenue_verifier", "contracts/pool", "contracts/facility"]
+
+[workspace.package]
+license = "MIT"
+edition = "2021"
+version = "0.1.0"
+rust-version = "1.92"
+
+[workspace.dependencies]
+soroban-sdk = { version = "30.0.0", default-features = false }
+flowline-interfaces = { path = "crates/interfaces" }
+# Pinned to a commit of NethermindEth/rs-soroban-ultrahonk `develop` (ZK flavour, bb 6.1.0).
+# The published crate 0.1.1 is non-ZK only; see README "Verifier dependency".
+ultrahonk_soroban_verifier = { git = "https://github.com/NethermindEth/rs-soroban-ultrahonk", rev = "9b10d9f91aed6bd22d1159f878b338fcfe25fa30", default-features = false }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true
