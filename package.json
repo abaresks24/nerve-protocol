@@ -11,7 +11,11 @@
     "prove": "tsx scripts/prove-cli.ts",
     "demo": "tsx demo/run.ts",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:contracts": "bash scripts/build-contracts.sh",
+    "gen:fixtures": "tsx scripts/gen-fixtures.ts",
+    "test:rust": "cargo test --workspace",
+    "test:all": "npm run lint && npm test && npm run circuit:test && npm run test:rust"
   },
   "dependencies": {
     "@noble/curves": "2.5.1",

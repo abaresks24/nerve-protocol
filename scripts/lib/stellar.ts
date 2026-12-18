@@ -83,7 +83,7 @@ export async function send(source: Keypair, op: xdr.Operation, label: string): P
   const tx = await build(source, [op]);
   const sim = await server.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(sim)) throw parseErr(sim.error);
-  const cost = (sim as { cost?: { cpuInsns?: string; memBytes?: string } }).cost;
+  const simRes = (sim as rpc.Api.SimulateTransactionSuccessResponse).transactionData.build().resources;
   const prepared = rpc.assembleTransaction(tx, sim).build();
   prepared.sign(source);
   const sent = await server.sendTransaction(prepared);
@@ -98,8 +98,8 @@ export async function send(source: Keypair, op: xdr.Operation, label: string): P
   return {
     hash: sent.hash,
     returnValue: res.returnValue,
-    cpuInsns: cost?.cpuInsns ? Number(cost.cpuInsns) : undefined,
-    memBytes: cost?.memBytes ? Number(cost.memBytes) : undefined,
+    cpuInsns: simRes.instructions,
+    memBytes: simRes.diskReadBytes,
   };
 }
 

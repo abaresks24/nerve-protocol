@@ -23,7 +23,11 @@ const ERRORS: Record<number, string> = {
   104: "verifier: AlreadyUsed (nullifier burned)", 105: "verifier: MalformedProof", 106: "verifier: InvalidProof (proof does not verify)",
   207: "pool: InsufficientLiquidity",
 };
-const why = (e: unknown) => (e instanceof ContractFailure && e.code ? (ERRORS[e.code] ?? `contract error #${e.code}`) : String(e).slice(0, 160));
+const why = (e: unknown) => {
+  if (e instanceof ContractFailure && e.code) return ERRORS[e.code] ?? `contract error #${e.code}`;
+  if (/Failed constraint|Failed assertion|constraint/i.test(String(e))) return "circuit: unsatisfiable constraint, no proof can be generated";
+  return String(e).split("\n")[0]!.slice(0, 140);
+};
 
 const wasm = (n: string) => readFileSync(join(ROOT, "deployments", "wasm", `${n}.wasm`));
 
@@ -128,7 +132,7 @@ async function main() {
     const before = await nav();
     const r = await send(kp, await repayOp(fid, period, inp.amountDue, art.proof), `repay ${who} ${period} (ZK verified on-chain)`);
     const after = await nav();
-    say(`   ✔ on-chain ZK verification + waterfall · CPU ${r.cpuInsns ? (r.cpuInsns / 1e6).toFixed(0) + "M insns" : "n/a"} · paid ${fmt(inp.amountDue)} · ΔSenior ${fmt(after.senior - before.senior)} ΔJunior ${fmt(after.junior - before.junior)} (income)`);
+    say(`   ✔ on-chain ZK verification + waterfall · simulated CPU ${r.cpuInsns ? (r.cpuInsns / 1e6).toFixed(0) + "M insns" : "n/a"} · paid ${fmt(inp.amountDue)} · ΔSenior ${fmt(after.senior - before.senior)} ΔJunior ${fmt(after.junior - before.junior)} NAV change from income)`);
     return art;
   };
 
@@ -171,7 +175,7 @@ async function main() {
   const r3 = await send(acc.startupA, await repayOp(facA, 202603, inp3.amountDue, a3.proof), "repay A 202603 (ZK verified, closes facility)");
   const fA = await view<{ status: number; repaid: bigint }>(acc.admin, facility.id, "get_facility", [sv.u32(facA)]);
   const after3 = await nav();
-  say(`   ✔ A final period · CPU ${r3.cpuInsns ? (r3.cpuInsns / 1e6).toFixed(0) + "M" : "n/a"} · due ${fmt(inp3.amountDue)} but only the remaining cap is collected → total repaid ${fmt(fA.repaid)} (status ${["Active", "Repaid", "Defaulted"][fA.status]})`);
+  say(`   ✔ A final period · simulated CPU ${r3.cpuInsns ? (r3.cpuInsns / 1e6).toFixed(0) + "M" : "n/a"} · due ${fmt(inp3.amountDue)} but only the remaining cap is collected → total repaid ${fmt(fA.repaid)} (status ${["Active", "Repaid", "Defaulted"][fA.status]})`);
   say(`     ΔSenior ${fmt(after3.senior - before3.senior)} ΔJunior ${fmt(after3.junior - before3.junior)}`);
   await attempt("repay again on the closed facility", async () => simulate(acc.startupA, await repayOp(facA, 202604, 1n, a3.proof)));
 
