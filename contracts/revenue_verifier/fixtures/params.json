@@ -1,0 +1,8 @@
+{
+  "startup_id": 1,
+  "period": 202601,
+  "min_revenue": "500000000000",
+  "amount_due": "96000000000",
+  "oracle_key_hash": "2614c2c1c01fd47fa7bdf5df1380723e643b76e65a0edd1a37d35be3ba1aceb3",
+  "rate_commitment": "18500eae2c552144a38d4ae4dc507bdc646f8cc1adf6d868b3df132293618cb1"
+}

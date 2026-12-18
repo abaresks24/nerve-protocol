@@ -98,7 +98,10 @@ pub struct Defaulted {
 pub struct FacilityContract;
 
 fn load(env: &Env, id: u32) -> Result<Facility, Error> {
-    env.storage().persistent().get(&DataKey::Facility(id)).ok_or(Error::UnknownFacility)
+    env.storage()
+        .persistent()
+        .get(&DataKey::Facility(id))
+        .ok_or(Error::UnknownFacility)
 }
 
 fn addr(env: &Env, k: DataKey) -> Address {
@@ -132,7 +135,10 @@ impl FacilityContract {
         if advance <= 0 || !(MIN_CAP_BPS..=MAX_CAP_BPS).contains(&cap_bps) || period_secs == 0 {
             return Err(Error::InvalidTerms);
         }
-        let cap = advance.checked_mul(cap_bps as i128).ok_or(Error::InvalidTerms)? / BPS;
+        let cap = advance
+            .checked_mul(cap_bps as i128)
+            .ok_or(Error::InvalidTerms)?
+            / BPS;
         let id: u32 = env.storage().instance().get(&DataKey::NextId).unwrap_or(1);
         env.storage().instance().set(&DataKey::NextId, &(id + 1));
         let f = Facility {
@@ -152,7 +158,13 @@ impl FacilityContract {
         };
         env.storage().persistent().set(&DataKey::Facility(id), &f);
         PoolClient::new(&env, &addr(&env, DataKey::Pool)).fund(&id, &startup, &advance, &cap);
-        FacilityOpened { facility_id: id, startup_id, advance, cap }.publish(&env);
+        FacilityOpened {
+            facility_id: id,
+            startup_id,
+            advance,
+            cap,
+        }
+        .publish(&env);
         Ok(id)
     }
 
@@ -194,8 +206,16 @@ impl FacilityContract {
         if done {
             f.status = Status::Repaid;
         }
-        env.storage().persistent().set(&DataKey::Facility(facility_id), &f);
-        Repaid { facility_id, period, amount: pay, total_repaid: f.repaid }.publish(&env);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Facility(facility_id), &f);
+        Repaid {
+            facility_id,
+            period,
+            amount: pay,
+            total_repaid: f.repaid,
+        }
+        .publish(&env);
         if done {
             FacilityClosed { facility_id }.publish(&env);
         }
@@ -227,8 +247,15 @@ impl FacilityContract {
         let (junior_loss, senior_loss) =
             PoolClient::new(&env, &addr(&env, DataKey::Pool)).write_off(&facility_id);
         f.status = Status::Defaulted;
-        env.storage().persistent().set(&DataKey::Facility(facility_id), &f);
-        Defaulted { facility_id, junior_loss, senior_loss }.publish(&env);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Facility(facility_id), &f);
+        Defaulted {
+            facility_id,
+            junior_loss,
+            senior_loss,
+        }
+        .publish(&env);
         Ok((junior_loss, senior_loss))
     }
 

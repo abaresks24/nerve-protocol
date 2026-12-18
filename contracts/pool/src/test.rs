@@ -4,7 +4,7 @@ use super::*;
 use soroban_sdk::{testutils::Address as _, token::StellarAssetClient, token::TokenClient, Env};
 
 struct Ctx<'a> {
-    env: Env,
+    _env: Env,
     pool: PoolClient<'a>,
     token: TokenClient<'a>,
     facility: Address,
@@ -25,8 +25,11 @@ fn setup<'a>(senior_dep: i128, junior_dep: i128) -> Ctx<'a> {
     let pool = PoolClient::new(&env, &pool_id);
     let facility = Address::generate(&env);
     pool.set_facility(&facility);
-    let (startup, senior, junior) =
-        (Address::generate(&env), Address::generate(&env), Address::generate(&env));
+    let (startup, senior, junior) = (
+        Address::generate(&env),
+        Address::generate(&env),
+        Address::generate(&env),
+    );
     for a in [&startup, &senior, &junior] {
         mint.mint(a, &10_000_000);
     }
@@ -36,7 +39,15 @@ fn setup<'a>(senior_dep: i128, junior_dep: i128) -> Ctx<'a> {
     if junior_dep > 0 {
         pool.deposit(&junior, &Tranche::Junior, &junior_dep);
     }
-    Ctx { env, pool, token, facility, startup, senior, junior }
+    Ctx {
+        _env: env,
+        pool,
+        token,
+        facility,
+        startup,
+        senior,
+        junior,
+    }
 }
 
 fn nav(c: &Ctx, t: Tranche) -> i128 {
@@ -45,7 +56,10 @@ fn nav(c: &Ctx, t: Tranche) -> i128 {
 
 /// nav_senior + nav_junior == cash + outstanding, and cash == token balance.
 fn assert_invariant(c: &Ctx) {
-    assert_eq!(nav(c, Tranche::Senior) + nav(c, Tranche::Junior), c.pool.cash() + c.pool.outstanding());
+    assert_eq!(
+        nav(c, Tranche::Senior) + nav(c, Tranche::Junior),
+        c.pool.cash() + c.pool.outstanding()
+    );
     assert_eq!(c.token.balance(&c.pool.address), c.pool.cash());
 }
 
@@ -70,8 +84,14 @@ fn withdraw_returns_nav_share_and_checks_limits() {
     let c = setup(1_000, 500);
     assert_eq!(c.pool.withdraw(&c.senior, &Tranche::Senior, &400), 400);
     assert_eq!(c.pool.shares_of(&Tranche::Senior, &c.senior), 600);
-    assert_eq!(c.pool.try_withdraw(&c.senior, &Tranche::Senior, &601), Err(Ok(Error::InsufficientShares)));
-    assert_eq!(c.pool.try_withdraw(&c.senior, &Tranche::Senior, &0), Err(Ok(Error::InvalidAmount)));
+    assert_eq!(
+        c.pool.try_withdraw(&c.senior, &Tranche::Senior, &601),
+        Err(Ok(Error::InsufficientShares))
+    );
+    assert_eq!(
+        c.pool.try_withdraw(&c.senior, &Tranche::Senior, &0),
+        Err(Ok(Error::InvalidAmount))
+    );
     assert_invariant(&c);
 }
 
@@ -80,7 +100,10 @@ fn withdraw_blocked_when_cash_is_lent_out() {
     let c = setup(700_000, 300_000);
     c.pool.fund(&1, &c.startup, &1_000_000, &1_150_000);
     assert_eq!(c.pool.cash(), 0);
-    assert_eq!(c.pool.try_withdraw(&c.senior, &Tranche::Senior, &1), Err(Ok(Error::InsufficientLiquidity)));
+    assert_eq!(
+        c.pool.try_withdraw(&c.senior, &Tranche::Senior, &1),
+        Err(Ok(Error::InsufficientLiquidity))
+    );
     assert_invariant(&c);
 }
 
@@ -145,7 +168,10 @@ fn default_is_absorbed_by_junior_first() {
     assert_invariant(&c);
     // Closed positions cannot be touched again.
     assert_eq!(c.pool.try_write_off(&1), Err(Ok(Error::PositionClosed)));
-    assert_eq!(c.pool.try_repay(&1, &c.startup, &1), Err(Ok(Error::PositionClosed)));
+    assert_eq!(
+        c.pool.try_repay(&1, &c.startup, &1),
+        Err(Ok(Error::PositionClosed))
+    );
 }
 
 #[test]
@@ -183,16 +209,40 @@ fn two_facilities_one_defaults_other_repays() {
 fn rejects_bad_calls() {
     let c = setup(700_000, 300_000);
     // Cap below advance + senior coupon is not a valid facility.
-    assert_eq!(c.pool.try_fund(&1, &c.startup, &100_000, &103_000), Err(Ok(Error::InvalidTerms)));
-    assert_eq!(c.pool.try_fund(&1, &c.startup, &0, &1), Err(Ok(Error::InvalidAmount)));
-    assert_eq!(c.pool.try_fund(&1, &c.startup, &2_000_000, &2_300_000), Err(Ok(Error::InsufficientLiquidity)));
+    assert_eq!(
+        c.pool.try_fund(&1, &c.startup, &100_000, &103_000),
+        Err(Ok(Error::InvalidTerms))
+    );
+    assert_eq!(
+        c.pool.try_fund(&1, &c.startup, &0, &1),
+        Err(Ok(Error::InvalidAmount))
+    );
+    assert_eq!(
+        c.pool.try_fund(&1, &c.startup, &2_000_000, &2_300_000),
+        Err(Ok(Error::InsufficientLiquidity))
+    );
     c.pool.fund(&1, &c.startup, &100_000, &115_000);
-    assert_eq!(c.pool.try_fund(&1, &c.startup, &1_000, &1_200), Err(Ok(Error::PositionExists)));
-    assert_eq!(c.pool.try_repay(&1, &c.startup, &115_001), Err(Ok(Error::Overpayment)));
-    assert_eq!(c.pool.try_repay(&9, &c.startup, &1), Err(Ok(Error::UnknownPosition)));
+    assert_eq!(
+        c.pool.try_fund(&1, &c.startup, &1_000, &1_200),
+        Err(Ok(Error::PositionExists))
+    );
+    assert_eq!(
+        c.pool.try_repay(&1, &c.startup, &115_001),
+        Err(Ok(Error::Overpayment))
+    );
+    assert_eq!(
+        c.pool.try_repay(&9, &c.startup, &1),
+        Err(Ok(Error::UnknownPosition))
+    );
     assert_eq!(c.pool.try_write_off(&9), Err(Ok(Error::UnknownPosition)));
-    assert_eq!(c.pool.try_deposit(&c.senior, &Tranche::Senior, &0), Err(Ok(Error::InvalidAmount)));
-    assert_eq!(c.pool.try_set_facility(&c.facility), Err(Ok(Error::AlreadyFacilitySet)));
+    assert_eq!(
+        c.pool.try_deposit(&c.senior, &Tranche::Senior, &0),
+        Err(Ok(Error::InvalidAmount))
+    );
+    assert_eq!(
+        c.pool.try_set_facility(&c.facility),
+        Err(Ok(Error::AlreadyFacilitySet))
+    );
 }
 
 #[test]

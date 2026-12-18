@@ -130,12 +130,19 @@ impl RevenueVerifier {
         UltraHonkVerifier::new(&env, Flavour::Zk, &vk)?.verify(&proof, &public_inputs)?;
 
         env.storage().persistent().set(&nullifier, &true);
-        RepaymentVerified { startup_id, period, amount_due }.publish(&env);
+        RepaymentVerified {
+            startup_id,
+            period,
+            amount_due,
+        }
+        .publish(&env);
         Ok(())
     }
 
     pub fn is_used(env: Env, startup_id: u64, period: u64) -> bool {
-        env.storage().persistent().has(&DataKey::Nullifier(startup_id, period))
+        env.storage()
+            .persistent()
+            .has(&DataKey::Nullifier(startup_id, period))
     }
 
     pub fn oracle_key_hash(env: Env) -> Option<BytesN<32>> {
@@ -146,3 +153,6 @@ impl RevenueVerifier {
         env.storage().instance().get(&DataKey::Vk)
     }
 }
+
+#[cfg(test)]
+mod test;

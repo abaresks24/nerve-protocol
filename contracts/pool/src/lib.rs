@@ -133,7 +133,10 @@ pub struct WrittenOff {
 pub struct Pool;
 
 fn mul_div(a: i128, b: i128, d: i128) -> Result<i128, Error> {
-    a.checked_mul(b).ok_or(Error::MathOverflow)?.checked_div(d).ok_or(Error::MathOverflow)
+    a.checked_mul(b)
+        .ok_or(Error::MathOverflow)?
+        .checked_div(d)
+        .ok_or(Error::MathOverflow)
 }
 
 fn tranche_key(t: Tranche) -> DataKey {
@@ -141,7 +144,10 @@ fn tranche_key(t: Tranche) -> DataKey {
 }
 
 fn get_tranche(env: &Env, t: Tranche) -> TrancheState {
-    env.storage().persistent().get(&tranche_key(t)).unwrap_or_default()
+    env.storage()
+        .persistent()
+        .get(&tranche_key(t))
+        .unwrap_or_default()
 }
 
 fn set_tranche(env: &Env, t: Tranche, s: &TrancheState) {
@@ -153,19 +159,29 @@ fn get_i128(env: &Env, k: &DataKey) -> i128 {
 }
 
 fn token_client(env: &Env) -> token::Client<'_> {
-    let t: Address = env.storage().instance().get(&DataKey::Token).expect("token");
+    let t: Address = env
+        .storage()
+        .instance()
+        .get(&DataKey::Token)
+        .expect("token");
     token::Client::new(env, &t)
 }
 
 fn require_facility(env: &Env) -> Result<(), Error> {
-    let f: Address =
-        env.storage().instance().get(&DataKey::Facility).ok_or(Error::FacilityNotSet)?;
+    let f: Address = env
+        .storage()
+        .instance()
+        .get(&DataKey::Facility)
+        .ok_or(Error::FacilityNotSet)?;
     f.require_auth();
     Ok(())
 }
 
 fn load_position(env: &Env, id: u32) -> Result<Position, Error> {
-    env.storage().persistent().get(&DataKey::Position(id)).ok_or(Error::UnknownPosition)
+    env.storage()
+        .persistent()
+        .get(&DataKey::Position(id))
+        .ok_or(Error::UnknownPosition)
 }
 
 #[contractimpl]
@@ -183,7 +199,13 @@ impl Pool {
         let s = env.storage().instance();
         s.set(&DataKey::Admin, &admin);
         s.set(&DataKey::Token, &token);
-        s.set(&DataKey::Config, &Config { senior_funding_bps, senior_coupon_bps });
+        s.set(
+            &DataKey::Config,
+            &Config {
+                senior_funding_bps,
+                senior_coupon_bps,
+            },
+        );
         Ok(())
     }
 
@@ -202,7 +224,12 @@ impl Pool {
     // ---------------------------------------------------------------- lenders
 
     /// Deposit `amount` into a tranche; returns the shares minted (floor).
-    pub fn deposit(env: Env, lender: Address, tranche: Tranche, amount: i128) -> Result<i128, Error> {
+    pub fn deposit(
+        env: Env,
+        lender: Address,
+        tranche: Tranche,
+        amount: i128,
+    ) -> Result<i128, Error> {
         lender.require_auth();
         if amount <= 0 {
             return Err(Error::InvalidAmount);
@@ -218,21 +245,37 @@ impl Pool {
         if shares <= 0 {
             return Err(Error::InvalidAmount);
         }
-        token_client(&env).transfer(&lender, &env.current_contract_address(), &amount);
+        token_client(&env).transfer(&lender, env.current_contract_address(), &amount);
         t.nav = t.nav.checked_add(amount).ok_or(Error::MathOverflow)?;
-        t.total_shares = t.total_shares.checked_add(shares).ok_or(Error::MathOverflow)?;
+        t.total_shares = t
+            .total_shares
+            .checked_add(shares)
+            .ok_or(Error::MathOverflow)?;
         set_tranche(&env, tranche, &t);
         let key = DataKey::Shares(tranche as u32, lender.clone());
         let held: i128 = env.storage().persistent().get(&key).unwrap_or(0);
         env.storage().persistent().set(&key, &(held + shares));
         let cash = get_i128(&env, &DataKey::Cash);
-        env.storage().instance().set(&DataKey::Cash, &(cash + amount));
-        Deposited { lender, tranche: tranche as u32, amount, shares }.publish(&env);
+        env.storage()
+            .instance()
+            .set(&DataKey::Cash, &(cash + amount));
+        Deposited {
+            lender,
+            tranche: tranche as u32,
+            amount,
+            shares,
+        }
+        .publish(&env);
         Ok(shares)
     }
 
     /// Redeem `shares` for `floor(shares * nav / total_shares)`, limited by pool cash.
-    pub fn withdraw(env: Env, lender: Address, tranche: Tranche, shares: i128) -> Result<i128, Error> {
+    pub fn withdraw(
+        env: Env,
+        lender: Address,
+        tranche: Tranche,
+        shares: i128,
+    ) -> Result<i128, Error> {
         lender.require_auth();
         if shares <= 0 {
             return Err(Error::InvalidAmount);
@@ -252,25 +295,47 @@ impl Pool {
         t.total_shares -= shares;
         set_tranche(&env, tranche, &t);
         env.storage().persistent().set(&key, &(held - shares));
-        env.storage().instance().set(&DataKey::Cash, &(cash - amount));
+        env.storage()
+            .instance()
+            .set(&DataKey::Cash, &(cash - amount));
         if amount > 0 {
             token_client(&env).transfer(&env.current_contract_address(), &lender, &amount);
         }
-        Withdrawn { lender, tranche: tranche as u32, amount, shares }.publish(&env);
+        Withdrawn {
+            lender,
+            tranche: tranche as u32,
+            amount,
+            shares,
+        }
+        .publish(&env);
         Ok(amount)
     }
 
     // --------------------------------------------------------- facility-driven
 
-    pub fn fund(env: Env, facility_id: u32, to: Address, advance: i128, cap: i128) -> Result<(), Error> {
+    pub fn fund(
+        env: Env,
+        facility_id: u32,
+        to: Address,
+        advance: i128,
+        cap: i128,
+    ) -> Result<(), Error> {
         require_facility(&env)?;
         if advance <= 0 {
             return Err(Error::InvalidAmount);
         }
-        if env.storage().persistent().has(&DataKey::Position(facility_id)) {
+        if env
+            .storage()
+            .persistent()
+            .has(&DataKey::Position(facility_id))
+        {
             return Err(Error::PositionExists);
         }
-        let cfg: Config = env.storage().instance().get(&DataKey::Config).ok_or(Error::InvalidConfig)?;
+        let cfg: Config = env
+            .storage()
+            .instance()
+            .get(&DataKey::Config)
+            .ok_or(Error::InvalidConfig)?;
         let sr_funded = mul_div(advance, cfg.senior_funding_bps as i128, BPS)?;
         let jr_funded = advance - sr_funded;
         let coupon = mul_div(sr_funded, cfg.senior_coupon_bps as i128, BPS)?;
@@ -284,8 +349,12 @@ impl Pool {
             return Err(Error::InsufficientLiquidity);
         }
         let outstanding = get_i128(&env, &DataKey::Outstanding);
-        env.storage().instance().set(&DataKey::Cash, &(cash - advance));
-        env.storage().instance().set(&DataKey::Outstanding, &(outstanding + advance));
+        env.storage()
+            .instance()
+            .set(&DataKey::Cash, &(cash - advance));
+        env.storage()
+            .instance()
+            .set(&DataKey::Outstanding, &(outstanding + advance));
         env.storage().persistent().set(
             &DataKey::Position(facility_id),
             &Position {
@@ -299,11 +368,22 @@ impl Pool {
             },
         );
         token_client(&env).transfer(&env.current_contract_address(), &to, &advance);
-        Funded { facility_id, advance, senior_funded: sr_funded, junior_funded: jr_funded }.publish(&env);
+        Funded {
+            facility_id,
+            advance,
+            senior_funded: sr_funded,
+            junior_funded: jr_funded,
+        }
+        .publish(&env);
         Ok(())
     }
 
-    pub fn repay(env: Env, facility_id: u32, from: Address, amount: i128) -> Result<(i128, i128), Error> {
+    pub fn repay(
+        env: Env,
+        facility_id: u32,
+        from: Address,
+        amount: i128,
+    ) -> Result<(i128, i128), Error> {
         require_facility(&env)?;
         if amount <= 0 {
             return Err(Error::InvalidAmount);
@@ -315,7 +395,7 @@ impl Pool {
         if amount > p.total_due_left {
             return Err(Error::Overpayment);
         }
-        token_client(&env).transfer(&from, &env.current_contract_address(), &amount);
+        token_client(&env).transfer(&from, env.current_contract_address(), &amount);
 
         let to_senior = amount.min(p.sr_due_left);
         let to_junior = amount - to_senior;
@@ -334,7 +414,9 @@ impl Pool {
         if p.total_due_left == 0 {
             p.closed = true;
         }
-        env.storage().persistent().set(&DataKey::Position(facility_id), &p);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Position(facility_id), &p);
 
         if sr_income > 0 {
             let mut t = get_tranche(&env, Tranche::Senior);
@@ -348,9 +430,19 @@ impl Pool {
         }
         let cash = get_i128(&env, &DataKey::Cash);
         let outstanding = get_i128(&env, &DataKey::Outstanding);
-        env.storage().instance().set(&DataKey::Cash, &(cash + amount));
-        env.storage().instance().set(&DataKey::Outstanding, &(outstanding - sr_ret - jr_ret));
-        Waterfall { facility_id, paid: amount, to_senior, to_junior }.publish(&env);
+        env.storage()
+            .instance()
+            .set(&DataKey::Cash, &(cash + amount));
+        env.storage()
+            .instance()
+            .set(&DataKey::Outstanding, &(outstanding - sr_ret - jr_ret));
+        Waterfall {
+            facility_id,
+            paid: amount,
+            to_senior,
+            to_junior,
+        }
+        .publish(&env);
         Ok((to_senior, to_junior))
     }
 
@@ -374,14 +466,24 @@ impl Pool {
         set_tranche(&env, Tranche::Junior, &jr);
         set_tranche(&env, Tranche::Senior, &sr);
         let outstanding = get_i128(&env, &DataKey::Outstanding);
-        env.storage().instance().set(&DataKey::Outstanding, &(outstanding - loss));
+        env.storage()
+            .instance()
+            .set(&DataKey::Outstanding, &(outstanding - loss));
         p.sr_out = 0;
         p.jr_out = 0;
         p.sr_due_left = 0;
         p.total_due_left = 0;
         p.closed = true;
-        env.storage().persistent().set(&DataKey::Position(facility_id), &p);
-        WrittenOff { facility_id, loss, junior_loss, senior_loss }.publish(&env);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Position(facility_id), &p);
+        WrittenOff {
+            facility_id,
+            loss,
+            junior_loss,
+            senior_loss,
+        }
+        .publish(&env);
         Ok((junior_loss, senior_loss))
     }
 
@@ -392,7 +494,10 @@ impl Pool {
     }
 
     pub fn shares_of(env: Env, tranche: Tranche, lender: Address) -> i128 {
-        env.storage().persistent().get(&DataKey::Shares(tranche as u32, lender)).unwrap_or(0)
+        env.storage()
+            .persistent()
+            .get(&DataKey::Shares(tranche as u32, lender))
+            .unwrap_or(0)
     }
 
     /// Value of one share, scaled by `PRICE_SCALE`. 1.0 when the tranche is empty.
@@ -414,11 +519,16 @@ impl Pool {
     }
 
     pub fn position(env: Env, facility_id: u32) -> Option<Position> {
-        env.storage().persistent().get(&DataKey::Position(facility_id))
+        env.storage()
+            .persistent()
+            .get(&DataKey::Position(facility_id))
     }
 
     pub fn config(env: Env) -> Config {
-        env.storage().instance().get(&DataKey::Config).expect("config")
+        env.storage()
+            .instance()
+            .get(&DataKey::Config)
+            .expect("config")
     }
 }
 
