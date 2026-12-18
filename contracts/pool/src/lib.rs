@@ -68,20 +68,20 @@ pub struct Position {
 #[repr(u32)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub enum Error {
-    AlreadyFacilitySet = 1,
-    FacilityNotSet = 2,
-    InvalidAmount = 3,
-    InvalidConfig = 4,
+    AlreadyFacilitySet = 201,
+    FacilityNotSet = 202,
+    InvalidAmount = 203,
+    InvalidConfig = 204,
     /// Tranche has shares outstanding but zero NAV (fully written off).
-    TrancheWipedOut = 5,
-    InsufficientShares = 6,
-    InsufficientLiquidity = 7,
-    InvalidTerms = 8,
-    PositionExists = 9,
-    UnknownPosition = 10,
-    PositionClosed = 11,
-    Overpayment = 12,
-    MathOverflow = 13,
+    TrancheWipedOut = 205,
+    InsufficientShares = 206,
+    InsufficientLiquidity = 207,
+    InvalidTerms = 208,
+    PositionExists = 209,
+    UnknownPosition = 210,
+    PositionClosed = 211,
+    Overpayment = 212,
+    MathOverflow = 213,
 }
 
 #[contractevent]

@@ -20,15 +20,15 @@ enum DataKey {
 #[repr(u32)]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub enum Error {
-    InvalidVk = 1,
-    FacilityAlreadySet = 2,
-    FacilityNotSet = 3,
+    InvalidVk = 101,
+    FacilityAlreadySet = 102,
+    FacilityNotSet = 103,
     /// This (startup_id, period) already has a verified proof.
-    AlreadyUsed = 4,
+    AlreadyUsed = 104,
     /// Proof has the wrong length / encoding.
-    MalformedProof = 5,
+    MalformedProof = 105,
     /// The proof does not verify against the public statement.
-    InvalidProof = 6,
+    InvalidProof = 106,
 }
 
 impl From<VkLoadError> for Error {
