@@ -1,0 +1,27 @@
+{
+  "name": "flowline",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Revenue-based financing with a two-tranche pool and zero-knowledge revenue proofs on Stellar",
+  "scripts": {
+    "setup": "bash scripts/install-toolchain.sh",
+    "circuit:test": "tsx scripts/circuit-test.ts",
+    "prove": "tsx scripts/prove-cli.ts",
+    "demo": "tsx demo/run.ts",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.1",
+    "@noble/hashes": "2.5.1",
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

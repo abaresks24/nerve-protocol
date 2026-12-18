@@ -1,0 +1,8 @@
+node_modules/
+target/
+circuits/*/target/
+.env
+*.secret
+keys/
+dist/
+.DS_Store
