@@ -1,6 +1,8 @@
 # PROGRESS
 
-Last update: 2026-12-18.
+Project name: Nerve Protocol (called Flowline until 2026-12-19; package and crate names keep the old prefix).
+
+Last update: 2026-12-19.
 
 ## Done
 - ZK spike on Stellar testnet (reference circuit, Nethermind verifier `develop`, ZK flavour): verified on-chain.
@@ -20,3 +22,8 @@ Last update: 2026-12-18.
 - Web dashboard (cut first, per plan).
 - Real revenue provider, KYC, legal wrapper, audit (see README "What's real vs mocked").
 - CI has not been executed on GitHub yet (repo not pushed); the same commands pass locally.
+
+## 2026-12-19: brand
+- Logo redrawn as vector (`brand/logo`), palette and tokens, free fonts with OFL licences, README banner, OG image, how-it-works diagram.
+- README rewritten in the brand voice. CLI demo output restyled (`scripts/lib/term.ts`), logic unchanged.
+- Contracts unchanged, so the README contract IDs and hashes still describe the 2026-12-18 reference run.

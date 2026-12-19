@@ -6,3 +6,4 @@ circuits/*/target/
 keys/
 dist/
 .DS_Store
+__pycache__/

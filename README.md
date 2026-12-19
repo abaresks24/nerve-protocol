@@ -1,145 +1,155 @@
-# Flowline
+<img src="brand/og/readme-banner.png" alt="Nerve Protocol" width="100%">
 
-**Revenue-based financing for European startups, funded by a two-tranche on-chain pool, with monthly revenue proven in zero knowledge. Built on Stellar (Soroban).**
+# Capital is the nerve of war.
 
-> Hackathon: Stellar Hacks: Full Orbit. Everything below that says "verified" was run on Stellar **testnet**. The stablecoin is a **test token (`tEURC`), not Circle's EURC**.
+Revenue-based financing for European startups. Repaid pro rata. Proven in zero-knowledge.
 
-## What it is
+[\[How to run\]](#how-to-run) &nbsp; [\[Contracts on testnet\]](#contracts-on-testnet) &nbsp; [\[Real, mocked, out of scope\]](#real-mocked-out-of-scope) &nbsp; [\[Security notes\]](#security-notes)
 
-- Lenders deposit into a pool with two tranches. **Junior** absorbs losses first and earns the residual. **Senior** is paid first (capital + a fixed coupon) and earns less.
-- An **underwriter** (an admin account in this demo) opens a **facility** for an approved startup: an advance, a repayment cap (here 1.15x the advance), a public revenue covenant, and a revenue-share rate that stays **private**.
-- Each month the startup **proves its revenue in zero knowledge** and repays its share. The pool distributes it through a **waterfall**: Senior first (principal + coupon), then Junior.
-- If the startup stops paying past a grace period, the underwriter declares a **default**. The loss is absorbed by the Junior tranche first, then the Senior.
+The line plays on a French saying, « l'argent est le nerf de la guerre »: wars go to whoever holds the money. Startups are the same, and so is the name. Nerve Protocol was called Flowline while it was built; package and crate names still carry that prefix.
 
-## Who it's for
+This is a hackathon project for Stellar Hacks: Full Orbit. It runs on **Stellar testnet**. The revenue oracle is **mocked**. The stablecoin is a test token, **`tEURC`, not Circle's EURC**. There are no partners, no investors and no users.
 
-- **Startups (SaaS, recurring revenue, Europe):** non-dilutive financing repaid as a percentage of revenue, the model offered off-chain by Silvr and Karmen (comparables only; no affiliation, no data from them is used).
-- **Lenders:** a choice between a protected, lower-yield Senior and a first-loss, higher-yield Junior.
-- **Underwriters:** a transparent ledger of advances, repayments and losses, with a covenant enforced by the proof system instead of by trust.
+| SENIOR RETURN | JUNIOR RETURN | PROOF SIZE | ONE REPAYMENT |
+|---:|---:|---:|---:|
+| **+1.00%** | **−39.00%** | **8,768 B** | **119 M CPU** |
 
-## Why on-chain + ZK
+Figures come from the reference run below. CPU is the simulated cost of one repayment transaction: proof verification, waterfall and token transfers.
 
-- **On-chain:** the waterfall, the loss ordering and the share accounting are public and deterministic. Lenders can check the rules the money follows.
-- **ZK:** a startup's monthly revenue and its negotiated rate are commercially sensitive. The proof convinces the contract that *the oracle attested this revenue*, that *the repaid amount equals the agreed share of it*, and that *the covenant holds*, without publishing revenue or rate.
+## How it works
 
-## Architecture
+<img src="brand/diagrams/how-it-works.svg" alt="Lenders deposit into a pool with a Senior and a Junior tranche. The pool advances funds to a facility, which pays a startup. The startup repays with a zero-knowledge proof checked by a verifier. A mocked oracle signs revenue." width="100%">
 
-```
- mock revenue oracle ──signs (startup_id, period, revenue)──┐
- (secp256k1, local script)                                  ▼
-                                   Noir circuit  circuits/revenue
-                                   (private: revenue, rate, salt, signature)
-                                   (public : startup_id, period, oracle_key_hash,
-                                             rate_commitment, min_revenue, amount_due)
-                                                │  UltraHonk ZK proof (bb 6.1.0, Keccak transcript)
-                                                ▼
- startup ──repay(id, period, amount_due, proof)──▶ facility ──verify_repayment──▶ revenue_verifier
-                                                      │                             (UltraHonk ZK verifier,
-                                                      │ repay / fund / write_off     nullifier (startup_id, period))
-                                                      ▼
- lenders ◀──deposit / withdraw──▶ pool  (Senior tranche | Junior tranche, NAV + shares, tEURC SAC)
-```
+- Lenders deposit into one of two tranches. **Junior** takes losses first and earns the residual. **Senior** is paid first and earns less.
+- An **underwriter** opens a **facility** for a startup: an advance, a repayment cap (1.15x here), a public revenue covenant, and a revenue-share rate that stays private.
+- Each month the startup proves its revenue in zero knowledge and repays its share. The pool pays Senior first, then Junior.
+- Past the grace period the underwriter declares a default. The loss hits Junior first, then Senior.
+
+Startups get non-dilutive financing repaid as a share of revenue, a model Silvr and Karmen offer off-chain. They are comparables only: no affiliation, no data from them is used. Lenders choose a protected Senior or a first-loss Junior. Underwriters get a public ledger of advances, repayments and losses.
+
+### Why on-chain, why zero-knowledge
+
+- **On-chain.** The waterfall, the loss order and the share accounting are public and deterministic. Lenders can read the rules their money follows.
+- **Zero-knowledge.** Monthly revenue and the negotiated rate are sensitive. The proof shows the oracle attested this revenue, the amount repaid equals the agreed share of it, and the covenant holds. It publishes neither revenue nor rate.
+
+### What the circuit proves
+
+1. `revenue` carries a valid ECDSA secp256k1 signature from the oracle over `sha256(startup_id ‖ period ‖ revenue)`. The oracle key is bound to the public `oracle_key_hash` (Poseidon2).
+2. `amount_due == floor(revenue * rate_bps / 10000)`. `rate_bps` is private and opens the public `rate_commitment = Poseidon2(rate_bps, salt)`. `rate_bps <= 10000`, `revenue < 2^48`.
+3. Covenant: `revenue >= min_revenue`.
+
+Private inputs: revenue, rate, salt, signature. Public inputs: `startup_id`, `period`, `oracle_key_hash`, `rate_commitment`, `min_revenue`, `amount_due`. UltraHonk ZK proof, `bb` 6.1.0, Keccak transcript.
+
+### Waterfall
+
+Rounding is floor, in the pool's favour.
+
+- Senior funds 70% of each advance (`senior_funding_bps`) and is owed that part plus a 5% coupon (`senior_coupon_bps`). Junior is owed the rest of the cap.
+- Each repayment fills Senior's remaining entitlement first, then Junior. Inside a tranche, principal comes back first and the excess is income to its NAV.
+- On default, unrecovered principal is a loss applied to Junior NAV, then Senior NAV.
+- Invariant tested after every operation: `NAV_senior + NAV_junior = cash + outstanding principal`.
 
 | Component | Path | Role |
 |---|---|---|
 | `pool` | `contracts/pool` | tranches, shares, NAV, waterfall, write-down |
-| `facility` | `contracts/facility` | advance lifecycle: Active → Repaid \| Defaulted, grace period, default declaration |
-| `revenue_verifier` | `contracts/revenue_verifier` | verifies the ZK proof against the public statement, burns the `(startup_id, period)` nullifier |
-| circuit | `circuits/revenue` | Noir circuit (3 statements below) |
-| tooling | `scripts/`, `demo/` | pinned toolchain, mock oracle, proving, deployment, end-to-end demo |
+| `facility` | `contracts/facility` | Active, then Repaid or Defaulted. Grace period, default declaration |
+| `revenue_verifier` | `contracts/revenue_verifier` | verifies the proof, burns the `(startup_id, period)` nullifier |
+| circuit | `circuits/revenue` | the three statements above, in Noir |
+| tooling | `scripts/`, `demo/` | pinned toolchain, mock oracle, proving, deployment, demo |
 
-### What the circuit proves
-1. `revenue` carries a valid **ECDSA secp256k1** signature from the oracle over `sha256(startup_id ‖ period ‖ revenue)`; the oracle key is bound to the public `oracle_key_hash` (Poseidon2).
-2. `amount_due == floor(revenue * rate_bps / 10000)` where `rate_bps` is private and opens the public `rate_commitment = Poseidon2(rate_bps, salt)`; `rate_bps <= 10000`; `revenue < 2^48`.
-3. Covenant: `revenue >= min_revenue`.
+## How to run
 
-### Waterfall (documented rounding: floor, in the pool's favour)
-- A facility advance `A` is funded 70% by Senior (`senior_funding_bps`), the rest by Junior. Senior is owed `its funded part + 5%` of that part (`senior_coupon_bps`); Junior is owed the rest of the cap.
-- Each repayment fills Senior's remaining entitlement first, then Junior. Within a tranche, money returns principal first and the excess is income to that tranche's NAV.
-- On default, the unrecovered principal is a loss applied to Junior NAV first, then Senior. Invariant tested after every operation: `NAV_senior + NAV_junior = cash + outstanding principal`.
-
-## How to run (one command)
-
-Prerequisites: Node.js ≥ 20, `git`, `curl`, internet access. Rust is **not** needed (compiled WASM is committed).
+Prerequisites: Node.js 20 or later, `git`, `curl`, internet access. Rust is not needed: compiled WASM is committed.
 
 ```bash
 npm ci && npm run demo
 ```
 
-About 2.5 to 4 minutes. It creates and funds test accounts (friendbot), wraps `tEURC`, deploys the three contracts, then plays the scenario (see below) and prints a stellar.expert link per transaction. Proofs are generated live (≈0.3 s each, `nargo` + `bb` are downloaded and sha256-checked on first use). Test keys are generated into `./keys` (git-ignored). Details and env vars: [AGENTS.md](AGENTS.md).
+It takes 2.5 to 4 minutes. It funds test accounts through friendbot, wraps `tEURC`, deploys the three contracts, plays the scenario and prints one stellar.expert link per transaction. Proofs are generated live, about 0.3 s each. `nargo` and `bb` are downloaded and sha256-checked on first use. Test keys are generated into `./keys` and git-ignored. Environment variables: [AGENTS.md](AGENTS.md).
 
-### What the demo does
-1. Funds accounts, wraps the `tEURC` test asset. 2. Deploys the verifier (with the circuit's verification key), pool and facility. 3. A Senior lender deposits 70,000 and a Junior lender 30,000. 4. Opens facility A (healthy SaaS) and B (will default), each 20,000 advance, 23,000 cap. 5. Three months: oracle (mock) → ZK proof → repayment verified on-chain → waterfall. 6. B goes silent, grace expires, default declared, Junior absorbs the loss. 7. Attacks, all refused: replayed proof, proof reused for another period, one flipped bit, under-declared amount, covenant breach (the circuit cannot even produce a proof), early default declaration, repayment on a closed facility. 8. Lenders redeem; summary printed.
+<img src="brand/screenshots/cli-demo.png" alt="Terminal output of the demo: month 1 repayments, attacks refused, default declared." width="100%">
 
-Result of the reference run (from `deployments/testnet.json`): Senior deposited 70,000 → redeemed 70,700 (+1.00%); Junior 30,000 → 18,300 (−39.00%): A repaid its full 23,000, B repaid 6,000 and defaulted for a 14,000 loss, entirely absorbed by Junior.
+The scenario:
 
-Other commands: `npm run test:all` (typecheck + TS tests + circuit tests + Rust tests), `cargo test --workspace`, `npm run build:contracts`.
+1. Fund accounts, wrap the `tEURC` test asset.
+2. Deploy verifier (with the circuit's verification key), pool, facility.
+3. Senior lender deposits 70,000. Junior lender deposits 30,000.
+4. Open facility A (healthy SaaS) and B (will default). Each: 20,000 advance, 23,000 cap.
+5. Three months: oracle (mock), ZK proof, repayment verified on-chain, waterfall.
+6. B goes silent. Grace expires. Default declared. Junior absorbs the loss.
+7. Seven attacks, all refused: replayed proof, proof reused for another period, one flipped bit, under-declared amount, covenant breach (the circuit cannot produce a proof), early default declaration, repayment on a closed facility.
+8. Lenders redeem.
 
-## Testnet deployment (reference run, 2026-12-18)
+Reference run, from `deployments/testnet.json`: Senior 70,000 in, 70,700 out. Junior 30,000 in, 18,300 out. A repaid its full 23,000. B repaid 6,000 and defaulted, a 14,000 loss taken entirely by Junior.
 
-`npm run demo` deploys a **fresh** set of contracts each run and overwrites `deployments/testnet.json`. The IDs below are from the reference run committed in this repo.
+Other commands: `npm run test:all` (typecheck, TS tests, circuit tests, Rust tests), `cargo test --workspace`, `npm run build:contracts`.
 
-| | ID |
-|---|---|
-| revenue_verifier | [`CBROVUPSCZZE4JEOKWXC6DQVSEUBVYBCMDWMC2WLYSCAJXJJ7SCQADQP`](https://stellar.expert/explorer/testnet/contract/CBROVUPSCZZE4JEOKWXC6DQVSEUBVYBCMDWMC2WLYSCAJXJJ7SCQADQP) |
-| pool | [`CABQ4OE3TL7WXVY3GKSVRS4AI6K3IZUWBJTPDJWZFNV7TQVXTIIVJT6Y`](https://stellar.expert/explorer/testnet/contract/CABQ4OE3TL7WXVY3GKSVRS4AI6K3IZUWBJTPDJWZFNV7TQVXTIIVJT6Y) |
-| facility | [`CAIYYVLTUJXZJA3GJJHJHTLMU4IHS3U3IAMOMWNZSR2ALAUY2SYG5AI3`](https://stellar.expert/explorer/testnet/contract/CAIYYVLTUJXZJA3GJJHJHTLMU4IHS3U3IAMOMWNZSR2ALAUY2SYG5AI3) |
-| tEURC (SAC, issuer `GAKCB6X6…VSXJ`) | [`CBLM6TBQJCKHGZF2Q6G4A6AXIVTBYHHDUU6FDUYUY5WOJLFFPINQNA3N`](https://stellar.expert/explorer/testnet/contract/CBLM6TBQJCKHGZF2Q6G4A6AXIVTBYHHDUU6FDUYUY5WOJLFFPINQNA3N) |
+## Contracts on testnet
 
-Key transactions (all 21 are in `deployments/testnet.json`):
+Reference run, 2026-12-18. Each `npm run demo` deploys a fresh set and overwrites `deployments/testnet.json`. The IDs below are the committed reference run.
 
-| Step | Transaction |
-|---|---|
-| Senior deposit 70,000 | [`e08b09ca…6c68`](https://stellar.expert/explorer/testnet/tx/e08b09ca91ce61810aecd9837a360e9098201eff713500ab0e1b86da1a1b6c68) |
-| Open facility A | [`78c8ab08…efc7`](https://stellar.expert/explorer/testnet/tx/78c8ab089c47cede9e25af0ae8707b8eb6c39074bbb41e8a95cca72d01fcefc7) |
-| Repay A, 202601 (ZK proof verified on-chain) | [`7bcfc876…5123`](https://stellar.expert/explorer/testnet/tx/7bcfc8768b97ba0a81185d708c34b5610a8621466e4d6d51df61cef26c635123) |
-| Repay A, 202602 | [`d671d133…cb0d`](https://stellar.expert/explorer/testnet/tx/d671d133d89d9bd3eedf2dc3651c295d480897e015adae015ae63530f822cb0d) |
-| Repay A, 202603 (closes facility) | [`a23e50a4…f1bc`](https://stellar.expert/explorer/testnet/tx/a23e50a4b5e3666003809dcfcb918f3609d9334977b531752121d9f47e9cf1bc) |
-| Repay B, 202601 | [`40651c9d…e968`](https://stellar.expert/explorer/testnet/tx/40651c9da9987937a5275376f2e4040f9c5275e94e0ce037c27318e0a683e968) |
-| Declare default B (write-down) | [`d8baae67…0a5b`](https://stellar.expert/explorer/testnet/tx/d8baae679fc8dd07025bdb05e66e04ac0a36ff24f737d9a33875f4351e370a5b) |
-| Junior redeems | [`f8634dbe…b993`](https://stellar.expert/explorer/testnet/tx/f8634dbe3b19c7bad6bb2004fc15d229d6612fef5b7cba80b6dfa854c633b993) |
+| Contract | ID | |
+|---|---|---|
+| revenue_verifier | `CBROVUPSCZZE4JEOKWXC6DQVSEUBVYBCMDWMC2WLYSCAJXJJ7SCQADQP` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBROVUPSCZZE4JEOKWXC6DQVSEUBVYBCMDWMC2WLYSCAJXJJ7SCQADQP) |
+| pool | `CABQ4OE3TL7WXVY3GKSVRS4AI6K3IZUWBJTPDJWZFNV7TQVXTIIVJT6Y` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CABQ4OE3TL7WXVY3GKSVRS4AI6K3IZUWBJTPDJWZFNV7TQVXTIIVJT6Y) |
+| facility | `CAIYYVLTUJXZJA3GJJHJHTLMU4IHS3U3IAMOMWNZSR2ALAUY2SYG5AI3` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CAIYYVLTUJXZJA3GJJHJHTLMU4IHS3U3IAMOMWNZSR2ALAUY2SYG5AI3) |
+| tEURC (SAC, issuer `GAKCB6X6…VSXJ`) | `CBLM6TBQJCKHGZF2Q6G4A6AXIVTBYHHDUU6FDUYUY5WOJLFFPINQNA3N` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBLM6TBQJCKHGZF2Q6G4A6AXIVTBYHHDUU6FDUYUY5WOJLFFPINQNA3N) |
 
-Measured: one repayment transaction (UltraHonk ZK verification + waterfall + token transfers) simulates at about **119 M CPU instructions** on Protocol 30; the 8,768-byte proof fits in a single transaction. In the Rust test environment the verification alone costs about 78 M instructions.
+Key transactions. All 21 are in `deployments/testnet.json`.
 
-## What's real vs mocked vs out of scope
+| Step | Hash | |
+|---|---|---|
+| Senior deposit 70,000 | `e08b09ca…6c68` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/e08b09ca91ce61810aecd9837a360e9098201eff713500ab0e1b86da1a1b6c68) |
+| Open facility A | `78c8ab08…efc7` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/78c8ab089c47cede9e25af0ae8707b8eb6c39074bbb41e8a95cca72d01fcefc7) |
+| Repay A, 202601 (proof verified on-chain) | `7bcfc876…5123` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/7bcfc8768b97ba0a81185d708c34b5610a8621466e4d6d51df61cef26c635123) |
+| Repay A, 202602 | `d671d133…cb0d` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/d671d133d89d9bd3eedf2dc3651c295d480897e015adae015ae63530f822cb0d) |
+| Repay A, 202603 (closes facility) | `a23e50a4…f1bc` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/a23e50a4b5e3666003809dcfcb918f3609d9334977b531752121d9f47e9cf1bc) |
+| Repay B, 202601 | `40651c9d…e968` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/40651c9da9987937a5275376f2e4040f9c5275e94e0ce037c27318e0a683e968) |
+| Declare default B (write-down) | `d8baae67…0a5b` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/d8baae679fc8dd07025bdb05e66e04ac0a36ff24f737d9a33875f4351e370a5b) |
+| Junior redeems | `f8634dbe…b993` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/f8634dbe3b19c7bad6bb2004fc15d229d6612fef5b7cba80b6dfa854c633b993) |
 
-**Real (verified on testnet):** the three contracts; on-chain UltraHonk ZK verification of the monthly proof; nullifier anti-replay; the two-tranche waterfall and write-down; share/NAV accounting; grace-period default; the attacks listed above being refused.
+Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) simulates at about 119 M CPU instructions on Protocol 30. The 8,768-byte proof fits in one transaction. In the Rust test environment, verification alone costs about 78 M.
 
-**Mocked (be aware):**
+## Real, mocked, out of scope
+
+**Real, verified on testnet.** The three contracts. On-chain UltraHonk ZK verification of the monthly proof. Nullifier anti-replay. The two-tranche waterfall and write-down. Share and NAV accounting. Grace-period default. The attacks above being refused.
+
+**Mocked.**
 - **Revenue oracle.** A local script holds a secp256k1 key and signs whatever revenue the demo gives it. No Stripe, bank or accounting integration. The oracle key hash is fixed at verifier deployment.
-- **`tEURC`.** A classic Stellar asset wrapped as a Stellar Asset Contract, issued by a throwaway test account. I did not find an official Circle EURC on testnet. It is **not** Circle's EURC.
-- **Underwriter** = an admin account. **Startups and lenders** = accounts created through friendbot. No identity.
-- **Time.** Facility B uses a 20 s period and 10 s grace so the default happens during the demo; production periods would be about a month.
+- **`tEURC`.** A classic Stellar asset wrapped as a Stellar Asset Contract, issued by a throwaway test account. I found no official Circle EURC on testnet. It is not Circle's EURC.
+- **Underwriter** is an admin account. **Startups and lenders** are friendbot accounts. No identity.
+- **Time.** Facility B uses a 20 s period and 10 s grace so the default happens during the demo. A real period would be about a month.
 
-**Out of scope:** legal framework (SPV, assignment of receivables, enforcement), KYC/AML, credit scoring, an audit of any of this code, mainnet, a web dashboard (cut, per plan), multiple oracles/key rotation, upgradeability, and pro-rata/queued withdrawals when cash is lent out.
+**Out of scope.** Legal framework (SPV, assignment of receivables, enforcement). KYC and AML. Credit scoring. An audit of any of this code. Mainnet. A web dashboard (cut, per plan). Multiple oracles and key rotation. Upgradeability. Pro-rata or queued withdrawals when cash is lent out.
 
-## Security notes and limits
+## Security notes
 
-- **Privacy scope.** The repaid `amount_due` is **public**; only the revenue and the rate are hidden. Because `amount_due = revenue × rate`, an observer who knows (or guesses) the rate can recover revenue, and the underwriter knows both. Month-to-month changes in `amount_due` also reveal revenue trends. This is selective hiding, not full confidentiality.
-- **The ZK verifier is third-party and young.** The ZK flavour of Nethermind's `rs-soroban-ultrahonk` was merged to its `develop` branch on 2026-12-18. The published crate (0.1.1) is non-ZK only, so this repo pins a git commit (`9b10d9f9`). Stellar's developer docs state that an earlier revision of the non-ZK verifier was audited by OpenZeppelin (I did not independently review that report); I found no audit of the ZK path this project depends on, so treat it as **not audited**. Do not treat the privacy guarantee as audited.
-- **Toolchain pinning matters.** Verification keys only validate with the exact `nargo 1.0.0` + `bb 6.1.0` pair (installed by `scripts/install-toolchain.sh` with sha256 checks).
-- **Proof ≠ authorization.** The verifier does not bind a proof to a caller. Only the registered facility contract can call it, the facility requires the startup's auth, and replays are blocked by the `(startup_id, period)` nullifier and the strictly-increasing period check (never by proof bytes, which are not unique).
-- **Oracle trust.** A compromised oracle key can attest any revenue. The proof only shows the data is signed, not that it is true.
-- **Liquidity.** Withdrawals are limited by pool cash; funds lent out cannot be withdrawn until repaid. A fully written-off tranche's shares are worth 0 and refuse new deposits.
-- **Numeric limits.** Revenue is capped at 2^48 base units (about 28.1 M tEURC at 7 decimals) per period. All pool arithmetic is checked integer math; rounding is floor and is covered by an invariant test.
-- **Admin power.** The underwriter can open any facility and declare default after the grace period. There is no governance or timelock.
+- **Privacy scope.** The repaid `amount_due` is public. Only revenue and rate are hidden. Since `amount_due = revenue × rate`, an observer who knows or guesses the rate recovers revenue, and the underwriter knows both. Month-to-month changes in `amount_due` also show revenue trends. This is selective hiding, not full confidentiality.
+- **The ZK verifier is third-party and young.** The ZK flavour of Nethermind's `rs-soroban-ultrahonk` was merged to its `develop` branch on 2026-12-18. The published crate (0.1.1) is non-ZK only, so this repo pins git commit `9b10d9f9`. Stellar's developer docs state that an earlier revision of the non-ZK verifier was audited by OpenZeppelin. I did not review that report. I found no audit of the ZK path this project depends on. Treat it as not audited, and the privacy guarantee with it.
+- **Toolchain pinning matters.** Verification keys validate only with the exact `nargo 1.0.0` and `bb 6.1.0` pair, installed by `scripts/install-toolchain.sh` with sha256 checks.
+- **A proof is not an authorization.** The verifier does not bind a proof to a caller. Only the registered facility can call it, the facility requires the startup's auth, and replays are blocked by the `(startup_id, period)` nullifier and the strictly increasing period check. Proof bytes are not unique, so they are never the replay key.
+- **Oracle trust.** A compromised oracle key can attest any revenue. The proof shows the data is signed, not that it is true.
+- **Liquidity.** Withdrawals are limited by pool cash. Funds lent out cannot be withdrawn until repaid. A fully written-off tranche's shares are worth 0 and refuse new deposits.
+- **Numeric limits.** Revenue is capped at 2^48 base units per period, about 28.1 M tEURC at 7 decimals. Pool arithmetic is checked integer math. Rounding is floor and covered by an invariant test.
+- **Admin power.** The underwriter can open any facility and declare default after grace. No governance, no timelock.
 
 ## Tests
 
 | Suite | Count | Command |
-|---|---|---|
-| Contracts (Rust): pool 11, facility 8, verifier 7 (real ZK proofs, forged, replayed, truncated, wrong statement) | 26 | `cargo test --workspace` |
-| Noir circuit accept/reject cases | 14 | `npm run circuit:test` |
-| TypeScript (oracle) | 4 | `npm test` |
+|---|---:|---|
+| Contracts, Rust: pool 11, facility 8, verifier 7 (real ZK proofs: valid, forged, replayed, truncated, wrong statement) | 26 | `cargo test --workspace` |
+| Noir circuit accept and reject cases | 14 | `npm run circuit:test` |
+| TypeScript, oracle | 4 | `npm test` |
 
-`cargo fmt --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean; `npm run lint` is a strict TypeScript typecheck. A GitHub Actions workflow runs all of the above, but **it has not yet been executed on GitHub** (the repo was not pushed at the time of writing).
+`cargo fmt --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean. `npm run lint` is a strict TypeScript typecheck. A GitHub Actions workflow runs all of it. It has not run on GitHub yet: the repo was not pushed when this was written.
 
 ## Built during the hackathon
 
-- Repo created 2026-12-18 (git history is the record). Work until the deadline of 2026-12-29.
-- **Third-party code, declared:** the on-chain ZK verifier crate `ultrahonk_soroban_verifier` (Nethermind, MIT/Apache-2.0) is used as a dependency, not copied; the Noir libraries `poseidon` (v0.4.0) and `sha256` (v0.3.0) from `noir-lang` are pulled by `nargo`; the sha256 pins of `nargo`/`bb` release archives in `scripts/install-toolchain.sh` were taken from that verifier repository's `toolchain` file. I also ran that repository's reference ZK verification once on testnet as a feasibility spike (contract `CDWSVKPFML2B5WJOVSFXGS2Z7JXCB4IENKYDIHVGB3YBSFPGFLLCFMZB`, tx `1e3de3ba…18cb`); it is not part of Flowline.
+- Repo created 2026-12-18. The git history is the record. Deadline 2026-12-29.
+- **Third-party code, declared.** The verifier crate `ultrahonk_soroban_verifier` (Nethermind, MIT or Apache-2.0) is a dependency, not a copy. The Noir libraries `poseidon` (v0.4.0) and `sha256` (v0.3.0) from `noir-lang` are pulled by `nargo`. The sha256 pins of the `nargo` and `bb` archives in `scripts/install-toolchain.sh` come from that verifier repository's `toolchain` file. I also ran its reference ZK verification once on testnet as a feasibility spike (contract `CDWSVKPFML2B5WJOVSFXGS2Z7JXCB4IENKYDIHVGB3YBSFPGFLLCFMZB`, tx `1e3de3ba…18cb`). It is not part of this project.
 - Everything else (circuit, three contracts, tests, scripts, demo) was written for this hackathon.
+- **Brand.** Logo redrawn as vector from a supplied raster, palette and tokens in [`brand/`](brand/BRAND.md). Fonts are free (Schibsted Grotesk, Hanken Grotesk, IBM Plex Mono, SIL OFL), shipped with their licences.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Fonts in `brand/fonts` are under the SIL Open Font License 1.1.
