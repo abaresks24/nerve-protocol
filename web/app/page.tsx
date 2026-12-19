@@ -8,7 +8,7 @@ export default function Home() {
         <div>
           <div className="label" style={{ marginBottom: 24 }}>Revenue-based financing / Stellar testnet</div>
           <h1>Capital is the nerve of war.</h1>
-          <p className="lead soft">Revenue-based financing for European startups. Repaid pro rata. Proven in zero-knowledge.</p>
+          <p className="lead soft">Revenue-based financing for fintechs worldwide. Repaid pro rata. Proven in zero-knowledge.</p>
           <div className="actions">
             <Action href="#how">How it works</Action>
             <Action href="/proof">Read the proof</Action>
@@ -25,12 +25,12 @@ export default function Home() {
           <Figure label="Proof size" value="8,768" unit="bytes, one UltraHonk proof" />
           <Figure label="One repayment" value="119" unit="million CPU instructions, simulated" />
         </div>
-        <p className="note">Run on {ref.date}. Startup A repaid its full cap. Startup B defaulted. Junior took the whole {ref.loss} loss. Amounts in tEURC.</p>
+        <p className="note">Run on {ref.date}. Startup A repaid its full cap. Startup B defaulted. Junior took the whole {ref.loss} loss. Amounts in tUSDC.</p>
       </Section>
 
       <Section label="The model">
         <h2>Pay back a share of revenue.</h2>
-        <p>A startup with recurring revenue borrows an advance. It repays a fixed percentage of each month&apos;s revenue until it reaches a cap, here 1.15 times the advance. No equity, no fixed instalment.</p>
+        <p>A fintech with recurring revenue borrows an advance, in USD. It repays a fixed percentage of each month&apos;s revenue until it reaches a cap, here 1.15 times the advance. No equity, no fixed instalment.</p>
         <p>The loan is funded by a pool with two tranches. Senior is paid first and earns less. Junior takes losses first and earns the rest.</p>
       </Section>
 
@@ -38,7 +38,7 @@ export default function Home() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="diagramwrap"><img className="diagram" src="/how-it-works.svg" alt="Lenders deposit into a pool with a Senior and a Junior tranche. The pool advances funds to a facility, which pays a startup. The startup repays with a zero-knowledge proof checked by a verifier. A mocked oracle signs revenue." /></div>
         <ol className="steps" style={{ marginTop: 24 }}>
-          <li><span className="k">01</span><span>Lenders deposit tEURC into Senior or Junior.</span></li>
+          <li><span className="k">01</span><span>Lenders deposit tUSDC into Senior or Junior.</span></li>
           <li><span className="k">02</span><span>An underwriter opens a facility: advance, cap, revenue covenant, private rate.</span></li>
           <li><span className="k">03</span><span>Each month the startup proves its revenue in zero knowledge and repays its share.</span></li>
           <li><span className="k">04</span><span>The pool pays Senior first, then Junior.</span></li>
@@ -46,7 +46,7 @@ export default function Home() {
         </ol>
         <Action href="/lenders">For lenders</Action>
         {"  "}
-        <Action href="/startups">For startups</Action>
+        <Action href="/startups">For fintechs</Action>
       </Section>
 
       <Section label="Two tranches">

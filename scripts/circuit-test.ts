@@ -3,7 +3,7 @@
 import { newOracleKey, randomSalt, attest } from "./lib/oracle.js";
 import { computeCommitments, prove, type ProofInput } from "./lib/noir.js";
 
-const U = 10_000_000n; // 1 EUR in token base units (7 decimals)
+const U = 10_000_000n; // 1 USD in token base units (7 decimals)
 const oracle = newOracleKey();
 const other = newOracleKey();
 const rateBps = 800n;

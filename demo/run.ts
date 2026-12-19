@@ -7,12 +7,12 @@ import { buildVk, computeCommitments, prove, type ProofInput } from "../scripts/
 import { ROOT } from "../scripts/lib/paths.js";
 import {
   ContractFailure, Operation, PASSPHRASE, classic, deployContract, ensureFunded, ensureSac, explorerContract,
-  explorerTx, invoke, loadAccounts, send, simulate, sleep, sv, teurcAsset, txLog, view, RPC_URL,
+  explorerTx, invoke, loadAccounts, send, simulate, sleep, sv, tusdcAsset, txLog, view, RPC_URL,
 } from "../scripts/lib/stellar.js";
 import { banner, bad, c, kv, note, ok, rule, say, step, table } from "../scripts/lib/term.js";
 
-const EUR = 10_000_000n; // tEURC has 7 decimals
-const eur = (n: number) => BigInt(n) * EUR;
+const USD = 10_000_000n; // tUSDC has 7 decimals
+const usd = (n: number) => BigInt(n) * USD;
 const fmt = (x: bigint) => (Number(x) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const hex32 = (n: bigint) => Buffer.from(n.toString(16).padStart(64, "0"), "hex");
 const short = (id: string) => `${id.slice(0, 8)}…${id.slice(-6)}`;
@@ -36,28 +36,28 @@ async function main() {
   banner("Stellar testnet", RPC_URL);
   const acc = loadAccounts();
 
-  // ------------------------------------------------------------------ 1. accounts + tEURC
-  step("01", "Accounts and the tEURC test asset");
+  // ------------------------------------------------------------------ 1. accounts + tUSDC
+  step("01", "Accounts and the tUSDC test asset");
   const funded = await Promise.all(Object.values(acc).map((k) => ensureFunded(k)));
   kv("friendbot", `${funded.filter(Boolean).length} accounts funded, ${funded.filter((f) => !f).length} reused`);
-  const asset = teurcAsset(acc.issuer);
+  const asset = tusdcAsset(acc.issuer);
   const token = await ensureSac(acc.admin, asset);
-  kv("asset", `tEURC  ${c.soft("test asset, not issued by Circle")}`);
+  kv("asset", `tUSDC  ${c.soft("test asset, not issued by Circle")}`);
   kv("issuer", short(asset.getIssuer()!));
   kv("token contract", short(token));
   const holders = [acc.lenderSenior, acc.lenderJunior, acc.startupA, acc.startupB];
   const bal = async (a: Keypair) => view<bigint>(acc.admin, token, "balance", [sv.addr(a.publicKey())]).catch(() => -1n);
   for (const h of holders) {
-    if ((await bal(h)) < 0n) await classic(h, Operation.changeTrust({ asset }), `trustline tEURC (${h.publicKey().slice(0, 6)}…)`);
+    if ((await bal(h)) < 0n) await classic(h, Operation.changeTrust({ asset }), `trustline tUSDC (${h.publicKey().slice(0, 6)}…)`);
   }
   const want = new Map<string, bigint>([
-    [acc.lenderSenior.publicKey(), eur(80_000)], [acc.lenderJunior.publicKey(), eur(40_000)],
-    [acc.startupA.publicKey(), eur(30_000)], [acc.startupB.publicKey(), eur(30_000)],
+    [acc.lenderSenior.publicKey(), usd(80_000)], [acc.lenderJunior.publicKey(), usd(40_000)],
+    [acc.startupA.publicKey(), usd(30_000)], [acc.startupB.publicKey(), usd(30_000)],
   ]);
   for (const h of holders) {
     const have = await bal(h);
     const need = want.get(h.publicKey())!;
-    if (have < need) await classic(acc.issuer, Operation.payment({ destination: h.publicKey(), asset, amount: ((need - have) / 10n ** 7n).toString() }), `issue tEURC to ${h.publicKey().slice(0, 6)}…`);
+    if (have < need) await classic(acc.issuer, Operation.payment({ destination: h.publicKey(), asset, amount: ((need - have) / 10n ** 7n).toString() }), `issue tUSDC to ${h.publicKey().slice(0, 6)}…`);
   }
 
   // ------------------------------------------------------------------ 2. deploy
@@ -67,8 +67,8 @@ async function main() {
     const k = newOracleKey(); writeFileSync(oracleFile, JSON.stringify(k), { mode: 0o600 }); return k;
   })();
   const specs = {
-    A: { id: 1n, advance: eur(20_000), capBps: 11_500, rateBps: 800n, salt: randomSalt(), minRevenue: eur(50_000), periodSecs: 3600n, graceSecs: 3600n },
-    B: { id: 2n, advance: eur(20_000), capBps: 11_500, rateBps: 1000n, salt: randomSalt(), minRevenue: eur(30_000), periodSecs: 20n, graceSecs: 10n },
+    A: { id: 1n, advance: usd(20_000), capBps: 11_500, rateBps: 800n, salt: randomSalt(), minRevenue: usd(50_000), periodSecs: 3600n, graceSecs: 3600n },
+    B: { id: 2n, advance: usd(20_000), capBps: 11_500, rateBps: 1000n, salt: randomSalt(), minRevenue: usd(30_000), periodSecs: 20n, graceSecs: 10n },
   };
   const commit = (s: typeof specs.A) => computeCommitments(s.rateBps, s.salt, oracle);
   const cA = commit(specs.A), cB = commit(specs.B);
@@ -96,8 +96,8 @@ async function main() {
   const showNav = async (tag: string) => { const n = await nav(); navHead(); table([-10, 14, 14, -1], ["", fmt(n.senior), fmt(n.junior), ""]); note(tag); return n; };
 
   // ------------------------------------------------------------------ 3. deposits
-  step("03", "Lenders deposit: Senior 70,000, Junior 30,000 tEURC");
-  const depS = eur(70_000), depJ = eur(30_000);
+  step("03", "Lenders deposit: Senior 70,000, Junior 30,000 tUSDC");
+  const depS = usd(70_000), depJ = usd(30_000);
   await send(acc.lenderSenior, await invoke(pool.id, "deposit", [sv.addr(acc.lenderSenior.publicKey()), sv.u32(0), sv.i128(depS)]), "Senior deposit 70,000");
   await send(acc.lenderJunior, await invoke(pool.id, "deposit", [sv.addr(acc.lenderJunior.publicKey()), sv.u32(1), sv.i128(depJ)]), "Junior deposit 30,000");
   await showNav("after deposits");
@@ -150,11 +150,11 @@ async function main() {
   step("05", "Month 1: both startups prove revenue and repay");
   note("Each row is one ZK proof verified on-chain. Revenue stays private; amount due is public.");
   repayHead();
-  await repay("A", facA, acc.startupA, 202601, eur(100_000)); // due 8,000
-  await repay("B", facB, acc.startupB, 202601, eur(60_000)); //  due 6,000
+  await repay("A", facA, acc.startupA, 202601, usd(100_000)); // due 8,000
+  await repay("B", facB, acc.startupB, 202601, usd(60_000)); //  due 6,000
   step("", "Month 2: Startup A repays, Startup B stops");
   repayHead();
-  const a2 = await repay("A", facA, acc.startupA, 202602, eur(120_000)); // due 9,600
+  const a2 = await repay("A", facA, acc.startupA, 202602, usd(120_000)); // due 9,600
   note("Startup B submits nothing for 202602 and 202603.");
 
   // ------------------------------------------------------------------ 7. attacks
@@ -163,9 +163,9 @@ async function main() {
     try { await f(); bad(`${name}: ACCEPTED. This should never happen.`); process.exitCode = 1; }
     catch (e) { ok(`${c.text("REFUSED")}  ${name}`); note("  " + why(e)); }
   };
-  const inp3 = proofInput("A", 202603, eur(140_000));
+  const inp3 = proofInput("A", 202603, usd(140_000));
   await attempt("replay month-2 proof for the same period", async () =>
-    simulate(acc.startupA, await repayOp(facA, 202602, proofInput("A", 202602, eur(120_000)).amountDue, a2.proof)));
+    simulate(acc.startupA, await repayOp(facA, 202602, proofInput("A", 202602, usd(120_000)).amountDue, a2.proof)));
   await attempt("reuse month-2 proof for a new period (202603)", async () =>
     simulate(acc.startupA, await repayOp(facA, 202603, inp3.amountDue, a2.proof)));
   const a3 = prove(inp3, "A202603");
@@ -174,7 +174,7 @@ async function main() {
   await attempt("valid proof but under-declared amount_due (pay less than the agreed share)", async () =>
     simulate(acc.startupA, await repayOp(facA, 202603, inp3.amountDue - 1n, a3.proof)));
   await attempt("covenant breach: revenue below min_revenue (circuit refuses to prove)", async () => {
-    prove(proofInput("A", 202603, eur(20_000)), "breach");
+    prove(proofInput("A", 202603, usd(20_000)), "breach");
   });
   await attempt("early default declaration while Startup B is inside its grace window", async () => {
     // only meaningful if still inside grace; harmless otherwise
@@ -189,7 +189,7 @@ async function main() {
   const r3 = await send(acc.startupA, await repayOp(facA, 202603, inp3.amountDue, a3.proof), "repay A 202603 (ZK verified, closes facility)");
   const fA = await view<{ status: number; repaid: bigint }>(acc.admin, facility.id, "get_facility", [sv.u32(facA)]);
   const after3 = await nav();
-  repayRow("A", 202603, `${(a3.proof.length / 1024).toFixed(1)} KB`, r3.cpuInsns ? (r3.cpuInsns / 1e6).toFixed(0) + "M" : "n/a", fmt(fA.repaid - eur(17_600)), after3.senior - before3.senior, after3.junior - before3.junior);
+  repayRow("A", 202603, `${(a3.proof.length / 1024).toFixed(1)} KB`, r3.cpuInsns ? (r3.cpuInsns / 1e6).toFixed(0) + "M" : "n/a", fmt(fA.repaid - usd(17_600)), after3.senior - before3.senior, after3.junior - before3.junior);
   note(`Due ${fmt(inp3.amountDue)}, but only the remaining cap is collected. Repaid ${fmt(fA.repaid)} in total.`);
   kv("facility a", `${["ACTIVE", "REPAID", "DEFAULTED"][fA.status]}`);
   await attempt("repay again on the closed facility", async () => simulate(acc.startupA, await repayOp(facA, 202604, 1n, a3.proof)));
@@ -220,13 +220,13 @@ async function main() {
   const gotJ = (await import("@stellar/stellar-sdk")).scValToNative(outJ.returnValue!) as bigint;
   const pct = (got: bigint, dep: bigint) => { const v = ((Number(got) - Number(dep)) / Number(dep)) * 100; return (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(2) + "%"; };
 
-  step("", "Summary, in tEURC");
+  step("", "Summary, in tUSDC");
   table([-10, 14, 14, 10, -1], ["", "deposited", "redeemed", "return", ""], true);
   table([-10, 14, 14, 10, -1], ["SENIOR", fmt(depS), fmt(gotS), pct(gotS, depS), c.soft("paid first, 5% coupon on its funded share")]);
   table([-10, 14, 14, 10, -1], ["JUNIOR", fmt(depJ), fmt(gotJ), pct(gotJ, depJ), c.soft("first loss, earns the residual")]);
   say();
-  kv("startup a", `repaid ${fmt(fA.repaid)} of cap ${fmt(eur(23_000))}, closed`);
-  say("  " + c.alert("■ ") + c.soft("STARTUP B".padEnd(16)) + `repaid ${fmt(eur(6_000))}, then defaulted. Loss ${fmt(loss[0] + loss[1])} (Junior ${fmt(loss[0])}, Senior ${fmt(loss[1])})`);
+  kv("startup a", `repaid ${fmt(fA.repaid)} of cap ${fmt(usd(23_000))}, closed`);
+  say("  " + c.alert("■ ") + c.soft("STARTUP B".padEnd(16)) + `repaid ${fmt(usd(6_000))}, then defaulted. Loss ${fmt(loss[0] + loss[1])} (Junior ${fmt(loss[0])}, Senior ${fmt(loss[1])})`);
   say();
   rule();
   say(c.blueBold("TRANSACTIONS") + c.soft(`  ${txLog.length} on Stellar testnet`));
@@ -235,7 +235,7 @@ async function main() {
 
   const out = {
     network: "testnet", generatedAt: new Date().toISOString(), rpc: RPC_URL, passphrase: PASSPHRASE,
-    token: { code: "tEURC", issuer: asset.getIssuer(), sac: token, note: "test asset, not issued by Circle" },
+    token: { code: "tUSDC", issuer: asset.getIssuer(), sac: token, note: "test asset, not issued by Circle" },
     contracts: {
       revenue_verifier: { id: verifier.id, wasmHash: verifier.wasmHash }, pool: { id: pool.id, wasmHash: pool.wasmHash },
       facility: { id: facility.id, wasmHash: facility.wasmHash },

@@ -45,7 +45,7 @@ export function banner(network: string, rpc: string) {
   mark.forEach((m, i) => say("  " + c.blue(padR(m, 20)) + side[i]));
   say();
   say("  " + label("network") + "  " + c.text(network) + "   " + label("rpc") + "  " + c.text(rpc));
-  say("  " + c.soft("Revenue oracle is mocked. tEURC is a test token, not Circle's EURC."));
+  say("  " + c.soft("Revenue oracle is mocked. tUSDC is a test token, not Circle's USDC."));
 }
 
 export function step(n: string, title: string) {

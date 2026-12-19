@@ -47,7 +47,7 @@ FX, FW = 608, 140
 SX, SW = 860, 116
 TOP, BH = 88, 96
 
-box(LX, TOP, LW, BH, "LENDERS", ["Deposit tEURC", "Pick a tranche"])
+box(LX, TOP, LW, BH, "LENDERS", ["Deposit tUSDC", "Pick a tranche"])
 # pool with two tranches
 out.append(f'<rect x="{PX}.5" y="40.5" width="{PW}" height="196" fill="none" stroke="{P["ink"]}"/>')
 label("POOL", PX + 14, 66)

@@ -25,7 +25,7 @@ export default function Status() {
       <Section label="Mocked">
         <ul>
           <li><strong>Revenue oracle.</strong> A local script holds a secp256k1 key and signs whatever revenue it is given. No Stripe, no bank, no accounting integration.</li>
-          <li><strong>tEURC.</strong> A Stellar asset issued by a throwaway test account. I found no official Circle EURC on testnet. It is not Circle&apos;s EURC.</li>
+          <li><strong>tUSDC.</strong> A Stellar asset issued by a throwaway test account. It is not Circle&apos;s USDC: the demo issues its own test asset so it can mint balances without a faucet.</li>
           <li><strong>People.</strong> The underwriter is an admin account. Startups and lenders are friendbot accounts. No identity.</li>
           <li><strong>Time.</strong> One startup runs a 20 second period so a default fits in a demo.</li>
         </ul>
@@ -50,7 +50,7 @@ export default function Status() {
           <li><strong>Young verifier.</strong> Third-party code, zero-knowledge path unaudited, pinned to commit <code>9b10d9f9</code>.</li>
           <li><strong>Toolchain.</strong> Verification keys validate only with <code>nargo 1.0.0</code> and <code>bb 6.1.0</code>.</li>
           <li><strong>Oracle trust.</strong> A compromised key can attest any revenue.</li>
-          <li><strong>Numeric limit.</strong> Revenue is capped at 2<sup>48</sup> base units per period, about 28.1 M tEURC.</li>
+          <li><strong>Numeric limit.</strong> Revenue is capped at 2<sup>48</sup> base units per period, about 28.1 M tUSDC.</li>
           <li><strong>Admin power.</strong> The underwriter can open any facility and declare default after grace.</li>
         </ul>
         <Action href={`${REPO}#security-notes`} external>Full security notes</Action>

@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { Action, PageHead, Section } from "../components";
 
-export const metadata: Metadata = { title: "Startups", description: "Repay a share of revenue. Keep revenue and rate private." };
+export const metadata: Metadata = { title: "Fintechs", description: "Repay a share of revenue. Keep revenue and rate private." };
 
 export default function Startups() {
   return (
     <>
-      <PageHead label="For startups" title="Repay a share of revenue. Keep the numbers private." lead="An advance with no equity and no fixed instalment. Each month you prove what you owe." />
+      <PageHead label="For fintechs" title="Repay a share of revenue. Keep the numbers private." lead="An advance with no equity and no fixed instalment. Each month you prove what you owe." />
 
       <Section label="A facility" first>
-        <p>An underwriter opens one facility per startup. These are the terms of the two facilities in the reference run.</p>
+        <p>An underwriter opens one facility per fintech. These are the terms of the two facilities in the reference run.</p>
         <div className="tablewrap">
           <table>
             <thead><tr><th>Term</th><th>Startup A</th><th>Startup B</th><th>Visible on-chain</th></tr></thead>
@@ -22,7 +22,7 @@ export default function Startups() {
             </tbody>
           </table>
         </div>
-        <p className="note">Periods are compressed so the demo finishes in minutes. A real period is a month. The rates are shown here because they are the demo's inputs; on-chain only the commitment is visible. Amounts in tEURC.</p>
+        <p className="note">Periods are compressed so the demo finishes in minutes. A real period is a month. The rates are shown here because they are the demo's inputs; on-chain only the commitment is visible. Amounts in tUSDC.</p>
       </Section>
 
       <Section label="Each month">

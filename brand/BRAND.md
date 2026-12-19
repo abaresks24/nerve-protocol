@@ -89,7 +89,7 @@ A blue mass dissolving into grey-blue, with fine grain. Built in SVG: ellipses, 
 Short and declarative. Sentences of four to ten words. Figures instead of adjectives. Say what is mocked and what is testnet, every time it matters. No investors, partners or logo bands that do not exist.
 
 > Capital is the nerve of war.
-> Revenue-based financing for European startups. Repaid pro rata. Proven in zero-knowledge.
+> Revenue-based financing for fintechs worldwide. Repaid pro rata. Proven in zero-knowledge.
 
 The line plays on « l'argent est le nerf de la guerre ».
 

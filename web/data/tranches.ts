@@ -14,7 +14,7 @@ export interface TrancheView {
 
 export const tranches: TrancheView[] = [
   {
-    ticker: "nEUR",
+    ticker: "nUSD",
     role: "Senior",
     line: "Paid first. Loses last.",
     yield: null,
@@ -30,7 +30,7 @@ export const tranches: TrancheView[] = [
     ],
   },
   {
-    ticker: "snEUR",
+    ticker: "snUSD",
     role: "Junior",
     line: "Paid second. Loses first.",
     yield: null,

@@ -19,7 +19,7 @@ export const ref = {
     revenue_verifier: run.contracts.revenue_verifier.id,
     pool: run.contracts.pool.id,
     facility: run.contracts.facility.id,
-    tEURC: run.token.sac,
+    tUSDC: run.token.sac,
   },
   issuer: run.token.issuer,
   senior: { in: amount(run.result.seniorDeposited), out: amount(run.result.seniorRedeemed), ret: pct(run.result.seniorRedeemed, run.result.seniorDeposited) },

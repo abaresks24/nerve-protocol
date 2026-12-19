@@ -9,7 +9,7 @@ export default function Contracts() {
     ["revenue_verifier", ref.contracts.revenue_verifier],
     ["pool", ref.contracts.pool],
     ["facility", ref.contracts.facility],
-    ["tEURC (SAC)", ref.contracts.tEURC],
+    ["tUSDC (SAC)", ref.contracts.tUSDC],
   ];
   return (
     <>
@@ -24,7 +24,7 @@ export default function Contracts() {
             ))}</tbody>
           </table>
         </div>
-        <p className="note">tEURC issuer: <span className="mono">{ref.issuer}</span>. Each <code>npm run demo</code> deploys a fresh set and overwrites <code>deployments/testnet.json</code>. The IDs above are the committed reference run.</p>
+        <p className="note">tUSDC issuer: <span className="mono">{ref.issuer}</span>. Each <code>npm run demo</code> deploys a fresh set and overwrites <code>deployments/testnet.json</code>. The IDs above are the committed reference run.</p>
       </Section>
 
       <Section label="Transactions">

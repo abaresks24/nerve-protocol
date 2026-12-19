@@ -28,7 +28,7 @@ export default function Lenders() {
             </tbody>
           </table>
         </div>
-        <p className="note">From the reference run on {ref.date}, amounts in tEURC. Senior deposited {ref.senior.in} and redeemed {ref.senior.out}. Junior deposited {ref.junior.in} and redeemed {ref.junior.out}. Senior&apos;s coupon is 5% of the 14,000 it funded for startup A. Startup B never paid enough for Senior to earn one.</p>
+        <p className="note">From the reference run on {ref.date}, amounts in tUSDC. Senior deposited {ref.senior.in} and redeemed {ref.senior.out}. Junior deposited {ref.junior.in} and redeemed {ref.junior.out}. Senior&apos;s coupon is 5% of the 14,000 it funded for startup A. Startup B never paid enough for Senior to earn one.</p>
       </Section>
 
       <Section label="Limits">

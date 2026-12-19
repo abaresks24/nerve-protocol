@@ -47,7 +47,7 @@ export function Action({ href, children, external }: { href: string; children: R
     : <Link className="action" href={href}>{children}</Link>;
 }
 
-const NAV = [["/lenders", "Lenders"], ["/startups", "Startups"], ["/proof", "Proof"], ["/status", "Status"], ["/contracts", "Contracts"]] as const;
+const NAV = [["/lenders", "Lenders"], ["/startups", "Fintechs"], ["/proof", "Proof"], ["/status", "Status"], ["/contracts", "Contracts"]] as const;
 
 export function Header() {
   return (
@@ -77,7 +77,7 @@ export function Footer() {
             <Action href={REPO} external>GitHub</Action>
             <Action href={`${REPO}/blob/main/brand/BRAND.md`} external>Brand</Action>
           </div>
-          <p>Stellar testnet. The revenue oracle is mocked. tEURC is a test token, not Circle&apos;s EURC. Nothing on this site is an offer or advice. The code is unaudited.</p>
+          <p>Stellar testnet. The revenue oracle is mocked. tUSDC is a test token, not Circle&apos;s USDC. Nothing on this site is an offer or advice. The code is unaudited.</p>
           <p>The tagline plays on « l&apos;argent est le nerf de la guerre ». MIT licence.</p>
         </div>
       </div>

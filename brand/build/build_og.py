@@ -29,7 +29,7 @@ defs, tex = grain_texture(W - split, H, seed=23, mass="left", uid="o")
 fg = P["ink"]
 head1, w1, _ = text_path("Capital is the", "grotesk", 76, 72, 330, -0.02, fill=fg)
 head2, w2, _ = text_path("nerve of war.", "grotesk", 76, 72, 330 + 84, -0.02, fill=fg)
-sub1, _, _ = text_path("Revenue-based financing for European startups.", "text", 24, 72, 480, 0, fill=P["ink-soft"])
+sub1, _, _ = text_path("Revenue-based financing for fintechs worldwide.", "text", 24, 72, 480, 0, fill=P["ink-soft"])
 sub2, _, _ = text_path("Repaid pro rata. Proven in zero-knowledge.", "text", 24, 72, 516, 0, fill=P["ink-soft"])
 foot, _, _ = text_path("STELLAR TESTNET  /  REVENUE ORACLE MOCKED", "mono", 15, 72, 574, 0.08, fill=P["ink-soft"])
 lock_svg, lw, lh = horizontal_svg(P["blue"], P["ink"], P["ink"])

@@ -2,13 +2,13 @@
 
 # Capital is the nerve of war.
 
-Revenue-based financing for European startups. Repaid pro rata. Proven in zero-knowledge.
+Revenue-based financing for fintechs worldwide. Repaid pro rata. Proven in zero-knowledge.
 
 [\[How to run\]](#how-to-run) &nbsp; [\[Contracts on testnet\]](#contracts-on-testnet) &nbsp; [\[Real, mocked, out of scope\]](#real-mocked-out-of-scope) &nbsp; [\[Security notes\]](#security-notes)
 
-The line plays on a French saying, « l'argent est le nerf de la guerre »: wars go to whoever holds the money. Startups are the same, and so is the name. Nerve Protocol was called Flowline while it was built; package and crate names still carry that prefix.
+The line plays on a French saying, « l'argent est le nerf de la guerre »: wars go to whoever holds the money. Fintechs are the same, and so is the name. Nerve Protocol was called Flowline while it was built; package and crate names still carry that prefix.
 
-This is a hackathon project for Stellar Hacks: Full Orbit. It runs on **Stellar testnet**. The revenue oracle is **mocked**. The stablecoin is a test token, **`tEURC`, not Circle's EURC**. There are no partners, no investors and no users.
+This is a hackathon project for Stellar Hacks: Full Orbit. It runs on **Stellar testnet**. The revenue oracle is **mocked**. Loans are made, repaid and accounted in USD only; the market is fintechs anywhere in the world. The stablecoin is a test token, **`tUSDC`, not Circle's USDC**. There are no partners, no investors and no users.
 
 | SENIOR RETURN | JUNIOR RETURN | PROOF SIZE | ONE REPAYMENT |
 |---:|---:|---:|---:|
@@ -65,13 +65,13 @@ Prerequisites: Node.js 20 or later, `git`, `curl`, internet access. Rust is not 
 npm ci && npm run demo
 ```
 
-It takes 2.5 to 4 minutes. It funds test accounts through friendbot, wraps `tEURC`, deploys the three contracts, plays the scenario and prints one stellar.expert link per transaction. Proofs are generated live, about 0.3 s each. `nargo` and `bb` are downloaded and sha256-checked on first use. Test keys are generated into `./keys` and git-ignored. Environment variables: [AGENTS.md](AGENTS.md).
+It takes 2.5 to 4 minutes. It funds test accounts through friendbot, wraps `tUSDC`, deploys the three contracts, plays the scenario and prints one stellar.expert link per transaction. Proofs are generated live, about 0.3 s each. `nargo` and `bb` are downloaded and sha256-checked on first use. Test keys are generated into `./keys` and git-ignored. Environment variables: [AGENTS.md](AGENTS.md).
 
 <img src="brand/screenshots/cli-demo.png" alt="Terminal output of the demo: month 1 repayments, attacks refused, default declared." width="100%">
 
 The scenario:
 
-1. Fund accounts, wrap the `tEURC` test asset.
+1. Fund accounts, wrap the `tUSDC` test asset.
 2. Deploy verifier (with the circuit's verification key), pool, facility.
 3. Senior lender deposits 70,000. Junior lender deposits 30,000.
 4. Open facility A (healthy SaaS) and B (will default). Each: 20,000 advance, 23,000 cap.
@@ -94,27 +94,27 @@ cd web && npm ci && npm run dev
 
 ## Contracts on testnet
 
-Reference run, 2026-12-18. Each `npm run demo` deploys a fresh set and overwrites `deployments/testnet.json`. The IDs below are the committed reference run.
+Reference run, 2026-12-19. Each `npm run demo` deploys a fresh set and overwrites `deployments/testnet.json`. The IDs below are the committed reference run.
 
 | Contract | ID | |
 |---|---|---|
-| revenue_verifier | `CBROVUPSCZZE4JEOKWXC6DQVSEUBVYBCMDWMC2WLYSCAJXJJ7SCQADQP` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBROVUPSCZZE4JEOKWXC6DQVSEUBVYBCMDWMC2WLYSCAJXJJ7SCQADQP) |
-| pool | `CABQ4OE3TL7WXVY3GKSVRS4AI6K3IZUWBJTPDJWZFNV7TQVXTIIVJT6Y` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CABQ4OE3TL7WXVY3GKSVRS4AI6K3IZUWBJTPDJWZFNV7TQVXTIIVJT6Y) |
-| facility | `CAIYYVLTUJXZJA3GJJHJHTLMU4IHS3U3IAMOMWNZSR2ALAUY2SYG5AI3` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CAIYYVLTUJXZJA3GJJHJHTLMU4IHS3U3IAMOMWNZSR2ALAUY2SYG5AI3) |
-| tEURC (SAC, issuer `GAKCB6X6…VSXJ`) | `CBLM6TBQJCKHGZF2Q6G4A6AXIVTBYHHDUU6FDUYUY5WOJLFFPINQNA3N` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBLM6TBQJCKHGZF2Q6G4A6AXIVTBYHHDUU6FDUYUY5WOJLFFPINQNA3N) |
+| revenue_verifier | `CBCGIHVMMF5KMEG3CHXXYGBA5XFGCRPRIVYPEYLCXPAWCO5IS4QZYH3D` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBCGIHVMMF5KMEG3CHXXYGBA5XFGCRPRIVYPEYLCXPAWCO5IS4QZYH3D) |
+| pool | `CCAYXLP5U35IZKLOSBFCDKSCHHTYKCZKJA2ZM6RXCIICXFYESM6PFFF3` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CCAYXLP5U35IZKLOSBFCDKSCHHTYKCZKJA2ZM6RXCIICXFYESM6PFFF3) |
+| facility | `CB4AIP66GUJDVOD5FUDE4PT4PH5AVOFOTZK2BEX55SJFFHCR32L7VL65` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CB4AIP66GUJDVOD5FUDE4PT4PH5AVOFOTZK2BEX55SJFFHCR32L7VL65) |
+| tUSDC (SAC, issuer `GAKCB6X6…VSXJ`) | `CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT) |
 
 Key transactions. All 21 are in `deployments/testnet.json`.
 
 | Step | Hash | |
 |---|---|---|
-| Senior deposit 70,000 | `e08b09ca…6c68` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/e08b09ca91ce61810aecd9837a360e9098201eff713500ab0e1b86da1a1b6c68) |
-| Open facility A | `78c8ab08…efc7` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/78c8ab089c47cede9e25af0ae8707b8eb6c39074bbb41e8a95cca72d01fcefc7) |
-| Repay A, 202601 (proof verified on-chain) | `7bcfc876…5123` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/7bcfc8768b97ba0a81185d708c34b5610a8621466e4d6d51df61cef26c635123) |
-| Repay A, 202602 | `d671d133…cb0d` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/d671d133d89d9bd3eedf2dc3651c295d480897e015adae015ae63530f822cb0d) |
-| Repay A, 202603 (closes facility) | `a23e50a4…f1bc` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/a23e50a4b5e3666003809dcfcb918f3609d9334977b531752121d9f47e9cf1bc) |
-| Repay B, 202601 | `40651c9d…e968` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/40651c9da9987937a5275376f2e4040f9c5275e94e0ce037c27318e0a683e968) |
-| Declare default B (write-down) | `d8baae67…0a5b` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/d8baae679fc8dd07025bdb05e66e04ac0a36ff24f737d9a33875f4351e370a5b) |
-| Junior redeems | `f8634dbe…b993` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/f8634dbe3b19c7bad6bb2004fc15d229d6612fef5b7cba80b6dfa854c633b993) |
+| Senior deposit 70,000 | `2f324096…ee98` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/2f324096713581d81443e265dfba6a8330de222f265bf66e76b1f7acd9a0ee98) |
+| Open facility A | `cc5a3aaf…9023` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/cc5a3aafd3fa7e1b883ee1b7334c8e0ba688a5be398b55f3cb09568b24309023) |
+| Repay A, 202601 (proof verified on-chain) | `6da13f3b…54c7` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/6da13f3bdf0a0b7b12d8d16c544862c1c97a3f72305b5d86e441cbeac9a154c7) |
+| Repay A, 202602 | `5eed0361…1eee` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/5eed0361575e509d019a963fbae1c151e8c79af417b1a4cf7f51f970ef811eee) |
+| Repay A, 202603 (closes facility) | `9084498b…a00b` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/9084498b558ca85ac8cd2661f2285d2d9e6388c413775baeec5de76af8eca00b) |
+| Repay B, 202601 | `c032d379…32b4` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/c032d3798284e0cb81a0848a023716531d803c9764c0ef83ee5e5162b5ae32b4) |
+| Declare default B (write-down) | `9088d7c5…09e1` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/9088d7c59ab14d7763045639fb8e8a2b0205093fe46f7fe9b6aafd39a96a09e1) |
+| Junior redeems | `9e6870a5…9a5b` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/tx/9e6870a552ee33c48d23e117901b6a5acd842c649a6768c6ae11e5e943b09a5b) |
 
 Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) simulates at about 119 M CPU instructions on Protocol 30. The 8,768-byte proof fits in one transaction. In the Rust test environment, verification alone costs about 78 M.
 
@@ -124,7 +124,7 @@ Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) 
 
 **Mocked.**
 - **Revenue oracle.** A local script holds a secp256k1 key and signs whatever revenue the demo gives it. No Stripe, bank or accounting integration. The oracle key hash is fixed at verifier deployment.
-- **`tEURC`.** A classic Stellar asset wrapped as a Stellar Asset Contract, issued by a throwaway test account. I found no official Circle EURC on testnet. It is not Circle's EURC.
+- **`tUSDC`.** A classic Stellar asset wrapped as a Stellar Asset Contract, issued by a throwaway test account. It is not Circle's USDC: the demo issues its own test asset so it can mint balances without a faucet.
 - **Underwriter** is an admin account. **Startups and lenders** are friendbot accounts. No identity.
 - **Time.** Facility B uses a 20 s period and 10 s grace so the default happens during the demo. A real period would be about a month.
 
@@ -138,7 +138,7 @@ Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) 
 - **A proof is not an authorization.** The verifier does not bind a proof to a caller. Only the registered facility can call it, the facility requires the startup's auth, and replays are blocked by the `(startup_id, period)` nullifier and the strictly increasing period check. Proof bytes are not unique, so they are never the replay key.
 - **Oracle trust.** A compromised oracle key can attest any revenue. The proof shows the data is signed, not that it is true.
 - **Liquidity.** Withdrawals are limited by pool cash. Funds lent out cannot be withdrawn until repaid. A fully written-off tranche's shares are worth 0 and refuse new deposits.
-- **Numeric limits.** Revenue is capped at 2^48 base units per period, about 28.1 M tEURC at 7 decimals. Pool arithmetic is checked integer math. Rounding is floor and covered by an invariant test.
+- **Numeric limits.** Revenue is capped at 2^48 base units per period, about 28.1 M tUSDC at 7 decimals. Pool arithmetic is checked integer math. Rounding is floor and covered by an invariant test.
 - **Admin power.** The underwriter can open any facility and declare default after grace. No governance, no timelock.
 
 ## Tests
