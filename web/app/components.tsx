@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { REPO } from "@/data/run";
+import { tranches } from "@/data/tranches";
 
 export function Symbol({ className }: { className?: string }) {
   const nodes = [[0,-124],[0,124],[-32,-62],[-32,62],[-106,-62],[-106,62],[0,0],[71,0],[108,62],[108,-62]];
@@ -109,6 +110,31 @@ export function Figure({ label, value, unit, loss }: { label: string; value: str
       <div className="label">{label}</div>
       <div className={`n${loss ? " loss" : ""}`}>{value}</div>
       {unit ? <div className="u">{unit}</div> : null}
+    </div>
+  );
+}
+
+/** Two tranche panels, dense rows under a large yield. Null metrics render as an em dash. */
+export function Tranches() {
+  return (
+    <div className="tranches">
+      {tranches.map((t) => (
+        <div className="tranche" key={t.ticker}>
+          <div className="label">{t.role} tranche</div>
+          <h3 className="ticker">{t.ticker}</h3>
+          <p className="soft">{t.line}</p>
+          <div className="label">Net yield</div>
+          <div className={`yield tn${t.yield ? "" : " empty"}`}>{t.yield ?? "—"}</div>
+          <dl>
+            {t.metrics.map((m) => (
+              <div key={m.label}><dt>{m.label}</dt><dd className={`tn${m.value ? "" : " empty"}`}>{m.value ?? "—"}</dd></div>
+            ))}
+            {t.terms.map((m) => (
+              <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>
+            ))}
+          </dl>
+        </div>
+      ))}
     </div>
   );
 }

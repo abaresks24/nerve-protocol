@@ -1,4 +1,4 @@
-import { Action, Figure, MeltedSymbol, Section } from "./components";
+import { Action, Figure, MeltedSymbol, Section, Tranches } from "./components";
 import { REPO, ref } from "@/data/run";
 
 export default function Home() {
@@ -6,7 +6,7 @@ export default function Home() {
     <>
       <div className="hero">
         <div>
-          <div className="label" style={{ marginBottom: 24 }}>Revenue-based financing / Stellar</div>
+          <div className="label" style={{ marginBottom: 24 }}>Revenue-based financing / Stellar testnet</div>
           <h1>Capital is the nerve of war.</h1>
           <p className="lead soft">Revenue-based financing for European startups. Repaid pro rata. Proven in zero-knowledge.</p>
           <div className="actions">
@@ -16,13 +16,6 @@ export default function Home() {
           </div>
         </div>
         <div className="hero-panel"><MeltedSymbol /></div>
-      </div>
-
-      <div className="facts">
-        <div><div className="label">Network</div><div className="v">Stellar testnet</div></div>
-        <div><div className="label">Revenue oracle</div><div className="v">Mocked</div></div>
-        <div><div className="label">Token</div><div className="v">tEURC, a test token</div></div>
-        <div><div className="label">Audit</div><div className="v">None</div></div>
       </div>
 
       <Section label="Reference run">
@@ -57,18 +50,7 @@ export default function Home() {
       </Section>
 
       <Section label="Two tranches">
-        <div className="tablewrap">
-          <table>
-            <thead><tr><th></th><th>Senior</th><th>Junior</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Share of each advance</th><td className="tn">70%</td><td className="tn">30%</td></tr>
-              <tr><th scope="row">Paid</th><td>First</td><td>After Senior</td></tr>
-              <tr><th scope="row">Owed</th><td>Its funded part plus a 5% coupon</td><td>The rest of the cap</td></tr>
-              <tr><th scope="row">Loses</th><td>After Junior is gone</td><td>First</td></tr>
-              <tr><th scope="row">Reference run</th><td className="tn">{ref.senior.ret}</td><td className="tn loss">{ref.junior.ret}</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <Tranches />
       </Section>
 
       <Section label="Why this design">

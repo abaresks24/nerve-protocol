@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Action, PageHead, Section } from "../components";
+import { Action, PageHead, Section, Tranches } from "../components";
 import { REPO, ref } from "@/data/run";
 
 export const metadata: Metadata = { title: "Lenders", description: "Senior is paid first. Junior earns more and takes losses first." };
@@ -10,18 +10,7 @@ export default function Lenders() {
       <PageHead label="For lenders" title="Senior is paid first. Junior earns more." lead="Two tranches fund every advance. You choose where you sit in the waterfall." />
 
       <Section label="Tranches" first>
-        <div className="tablewrap">
-          <table>
-            <thead><tr><th></th><th>Senior</th><th>Junior</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Funds</th><td className="tn">70% of each advance</td><td className="tn">30% of each advance</td></tr>
-              <tr><th scope="row">Receives repayments</th><td>First</td><td>Once Senior is whole</td></tr>
-              <tr><th scope="row">Owed</th><td>Funded part plus 5% coupon</td><td>The rest of the cap</td></tr>
-              <tr><th scope="row">Absorbs losses</th><td>Last</td><td>First</td></tr>
-              <tr><th scope="row">Reference run</th><td className="tn">{ref.senior.ret}</td><td className="tn loss">{ref.junior.ret}</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <Tranches />
       </Section>
 
       <Section label="Waterfall">
