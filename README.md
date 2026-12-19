@@ -141,7 +141,7 @@ Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) 
 | Noir circuit accept and reject cases | 14 | `npm run circuit:test` |
 | TypeScript, oracle | 4 | `npm test` |
 
-`cargo fmt --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean. `npm run lint` is a strict TypeScript typecheck. A GitHub Actions workflow runs all of it. It has not run on GitHub yet: the repo was not pushed when this was written.
+`cargo fmt --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean. `npm run lint` is a strict TypeScript typecheck. A GitHub Actions workflow runs fmt, clippy, the Rust tests, the typecheck, the TS tests and the circuit tests. It passes on `main`. It does not rebuild the WASM (that needs `stellar-cli`, see `scripts/build-contracts.sh`); it only checks that the committed WASM exists and is under 64 KB.
 
 ## Built during the hackathon
 

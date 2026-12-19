@@ -27,3 +27,4 @@ Last update: 2026-12-19.
 - Logo redrawn as vector (`brand/logo`), palette and tokens, free fonts with OFL licences, README banner, OG image, how-it-works diagram.
 - README rewritten in the brand voice. CLI demo output restyled (`scripts/lib/term.ts`), logic unchanged.
 - Contracts unchanged, so the README contract IDs and hashes still describe the 2026-12-18 reference run.
+- Pushed to https://github.com/abaresks24/nerve-protocol. CI green on `main` (Rust job and TypeScript plus circuit job). WASM rebuild removed from CI.
