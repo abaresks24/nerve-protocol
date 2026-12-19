@@ -21,18 +21,18 @@ export function MeltedSymbol() {
     <svg className="melted" viewBox="-131 -148 262 296" aria-hidden="true">
       <defs>
         <filter id="melt" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="b" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0" result="b" />
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="grain" />
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.55 0 0 0 0.62" result="ga" />
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.22 0 0 0 0.86" result="ga" />
           <feComposite in="b" in2="ga" operator="in" />
         </filter>
         <linearGradient id="meltfill" gradientUnits="userSpaceOnUse" x1="-110" y1="-120" x2="130" y2="110">
           <stop offset="0" stopColor="#fff" />
-          <stop offset="0.55" stopColor="#F4F7FD" />
-          <stop offset="1" stopColor="#C4D4F2" />
+          <stop offset="0.55" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#E3ECFA" />
         </linearGradient>
       </defs>
-      <g filter="url(#melt)" opacity="0.96">
+      <g filter="url(#melt)" opacity="1">
         <g fill="url(#meltfill)">{nodes.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={24} />)}</g>
         <g fill="none" stroke="url(#meltfill)" strokeWidth={27} strokeLinecap="round">{links.map((d) => <path key={d} d={d} />)}</g>
       </g>
