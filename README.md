@@ -84,6 +84,14 @@ Reference run, from `deployments/testnet.json`: Senior 70,000 in, 70,700 out. Ju
 
 Other commands: `npm run test:all` (typecheck, TS tests, circuit tests, Rust tests), `cargo test --workspace`, `npm run build:contracts`.
 
+## Website
+
+`web/` is a Next.js site in the same brand: home, lenders, startups, proof, status, contracts. It is static and reads the reference run from `web/data/reference-run.json` (refresh with `npm run sync-data` inside `web/`). There is no wallet and no live app. It shows what the demo did.
+
+```bash
+cd web && npm ci && npm run dev
+```
+
 ## Contracts on testnet
 
 Reference run, 2026-12-18. Each `npm run demo` deploys a fresh set and overwrites `deployments/testnet.json`. The IDs below are the committed reference run.
