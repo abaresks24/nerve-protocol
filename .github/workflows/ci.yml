@@ -16,10 +16,11 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
-      - name: Build WASM (size check)
+      - name: Committed WASM present and small enough
         run: |
-          cargo build --release --target wasm32v1-none -p pool -p facility -p revenue-verifier
-          ls -l target/wasm32v1-none/release/*.wasm
+          # Rebuilding needs stellar-cli (scripts/build-contracts.sh); CI only checks the committed artifacts.
+          ls -l deployments/wasm/*.wasm
+          for f in pool facility revenue_verifier; do test "$(wc -c < deployments/wasm/$f.wasm)" -lt 65536; done
 
   typescript-and-circuit:
     runs-on: ubuntu-latest
