@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "sync-data": "cp ../deployments/testnet.json data/reference-run.json"
+    "sync-data": "node -e \"const d=require('../deployments/testnet.json');require('fs').writeFileSync('data/deployment.json',JSON.stringify({generatedAt:d.generatedAt,network:d.network,contracts:Object.fromEntries(Object.entries(d.contracts).map(([k,v])=>[k,{id:v.id}])),token:d.token},null,2))\""
   },
   "dependencies": {
     "next": "^15.5.0",

@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-19T17:41:56.988Z",
+  "network": "testnet",
+  "contracts": {
+    "revenue_verifier": {
+      "id": "CBCGIHVMMF5KMEG3CHXXYGBA5XFGCRPRIVYPEYLCXPAWCO5IS4QZYH3D"
+    },
+    "pool": {
+      "id": "CCAYXLP5U35IZKLOSBFCDKSCHHTYKCZKJA2ZM6RXCIICXFYESM6PFFF3"
+    },
+    "facility": {
+      "id": "CB4AIP66GUJDVOD5FUDE4PT4PH5AVOFOTZK2BEX55SJFFHCR32L7VL65"
+    }
+  },
+  "token": {
+    "code": "tUSDC",
+    "issuer": "GAKCB6X6TWC5ERYAEURLAALWQ3JK5SSYMDRCJMBLDLVNLVB2N6WDVSXJ",
+    "sac": "CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT",
+    "note": "test asset, not issued by Circle"
+  }
+}

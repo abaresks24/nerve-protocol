@@ -26,7 +26,7 @@ export default function Proof() {
           <Figure label="Proving time" value="0.3" unit="seconds, on a laptop" />
           <Figure label="One repayment" value="119" unit="million CPU instructions, simulated" />
         </div>
-        <p className="note">Proof, key and CPU figures are from the reference run. Proving time is the demo&apos;s own timer. CPU is simulated, not billed. In the Rust test environment, verification alone costs about 78 M.</p>
+        <p className="note">Proof, key and CPU figures are measured on testnet with the repository's test scenario. Proving time is the demo&apos;s own timer. CPU is simulated, not billed. In the Rust test environment, verification alone costs about 78 M.</p>
       </Section>
 
       <Section label="What it proves">
@@ -47,7 +47,7 @@ export default function Proof() {
       </Section>
 
       <Section label="Attacks refused">
-        <p>Seven attempts, all refused in the reference run.</p>
+        <p>Seven attempts, all refused by the contracts in the test scenario.</p>
         <div className="tablewrap">
           <table>
             <thead><tr><th>Attempt</th><th>Refused by</th></tr></thead>

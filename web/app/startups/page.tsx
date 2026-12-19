@@ -9,20 +9,20 @@ export default function Startups() {
       <PageHead label="For fintechs" title="Repay a share of revenue. Keep the numbers private." lead="An advance with no equity and no fixed instalment. Each month you prove what you owe." />
 
       <Section label="A facility" first>
-        <p>An underwriter opens one facility per fintech. These are the terms of the two facilities in the reference run.</p>
+        <p>An underwriter opens one facility per fintech. Each facility fixes these terms.</p>
         <div className="tablewrap">
           <table>
-            <thead><tr><th>Term</th><th>Startup A</th><th>Startup B</th><th>Visible on-chain</th></tr></thead>
+            <thead><tr><th>Term</th><th>What it sets</th><th>Visible on-chain</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Advance</th><td className="tn">20,000</td><td className="tn">20,000</td><td>Yes</td></tr>
-              <tr><th scope="row">Repayment cap</th><td className="tn">1.15x, 23,000</td><td className="tn">1.15x, 23,000</td><td>Yes</td></tr>
-              <tr><th scope="row">Share of monthly revenue</th><td className="tn">8%</td><td className="tn">10%</td><td>No, only a commitment</td></tr>
-              <tr><th scope="row">Covenant, minimum revenue</th><td className="tn">50,000</td><td className="tn">30,000</td><td>Yes</td></tr>
-              <tr><th scope="row">Period and grace</th><td className="tn">1 hour, 1 hour</td><td className="tn">20 s, 10 s</td><td>Yes</td></tr>
+              <tr><th scope="row">Advance</th><td>The amount lent, in USD</td><td>Yes</td></tr>
+              <tr><th scope="row">Repayment cap</th><td>Total to repay, as a multiple of the advance</td><td>Yes</td></tr>
+              <tr><th scope="row">Share of monthly revenue</th><td>The rate applied to revenue each period</td><td>No, only a commitment</td></tr>
+              <tr><th scope="row">Covenant</th><td>Minimum revenue per period</td><td>Yes</td></tr>
+              <tr><th scope="row">Period and grace</th><td>Repayment cadence and the delay before a default can be declared</td><td>Yes</td></tr>
             </tbody>
           </table>
         </div>
-        <p className="note">Periods are compressed so the demo finishes in minutes. A real period is a month. The rates are shown here because they are the demo's inputs; on-chain only the commitment is visible. Amounts in tUSDC.</p>
+        <p className="note">The amount repaid is public. The rate and the revenue are not.</p>
       </Section>
 
       <Section label="Each month">

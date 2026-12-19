@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Action, PageHead, Section } from "../components";
-import { EXPLORER, REPO, contractUrl, ref, short } from "@/data/run";
+import { REPO, contractUrl, ref } from "@/data/run";
 
-export const metadata: Metadata = { title: "Contracts", description: "Contract IDs and transaction hashes from the reference run on Stellar testnet." };
+export const metadata: Metadata = { title: "Contracts", description: "Contract IDs on Stellar testnet." };
 
 export default function Contracts() {
   const rows: [string, string][] = [
@@ -13,7 +13,7 @@ export default function Contracts() {
   ];
   return (
     <>
-      <PageHead label="On-chain" title="Contracts and transactions." lead={`Reference run, ${ref.date}, Stellar testnet.`} />
+      <PageHead label="On-chain" title="Contracts." lead={`Deployed on Stellar testnet, ${ref.date}.`} />
 
       <Section label="Contracts" first>
         <div className="tablewrap">
@@ -25,18 +25,6 @@ export default function Contracts() {
           </table>
         </div>
         <p className="note">tUSDC issuer: <span className="mono">{ref.issuer}</span>. Each <code>npm run demo</code> deploys a fresh set and overwrites <code>deployments/testnet.json</code>. The IDs above are the committed reference run.</p>
-      </Section>
-
-      <Section label="Transactions">
-        <p>All {ref.transactions.length} transactions of the reference run, in order.</p>
-        <div className="tablewrap">
-          <table>
-            <thead><tr><th className="num">#</th><th>Step</th><th>Hash</th><th></th></tr></thead>
-            <tbody>{ref.transactions.map((t, i) => (
-              <tr key={t.hash}><td className="num">{String(i + 1).padStart(2, "0")}</td><td>{t.label}</td><td className="mono">{short(t.hash)}</td><td><Action href={`${EXPLORER}/tx/${t.hash}`} external>View on explorer</Action></td></tr>
-            ))}</tbody>
-          </table>
-        </div>
       </Section>
 
       <Section label="Reproduce">

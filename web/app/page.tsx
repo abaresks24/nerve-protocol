@@ -18,14 +18,14 @@ export default function Home() {
         <div className="hero-panel"><MeltedSymbol /></div>
       </div>
 
-      <Section label="Reference run">
+      <Section label="Measured">
         <div className="figures">
-          <Figure label="Senior return" value={ref.senior.ret} unit={`${ref.senior.in} in, ${ref.senior.out} out`} />
-          <Figure label="Junior return" value={ref.junior.ret} unit={`${ref.junior.in} in, ${ref.junior.out} out`} loss />
           <Figure label="Proof size" value="8,768" unit="bytes, one UltraHonk proof" />
+          <Figure label="Verification key" value="1,888" unit="bytes, stored at deployment" />
+          <Figure label="Proving time" value="0.3" unit="seconds, on a laptop" />
           <Figure label="One repayment" value="119" unit="million CPU instructions, simulated" />
         </div>
-        <p className="note">Run on {ref.date}. Startup A repaid its full cap. Startup B defaulted. Junior took the whole {ref.loss} loss. Amounts in tUSDC.</p>
+        <p className="note">Measured on Stellar testnet with the test scenario in the repository. These are costs, not performance. CPU is simulated, not billed.</p>
       </Section>
 
       <Section label="The model">
