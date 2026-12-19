@@ -18,7 +18,7 @@ jobs:
       - run: cargo test --workspace
       - name: Build WASM (size check)
         run: |
-          cargo install --locked stellar-cli --version '^30' --features opt
+          cargo install --locked stellar-cli --version '^30'
           stellar contract build
           ls -l target/wasm32v1-none/release/*.wasm
 
