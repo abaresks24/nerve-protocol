@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Nerve Protocol", description, type: "website" },
   twitter: { card: "summary_large_image", title: "Nerve Protocol", description },
 };
-export const viewport: Viewport = { themeColor: "#F4F6FA" };
+export const viewport: Viewport = { themeColor: "#1F5FD6" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

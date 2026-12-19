@@ -27,7 +27,7 @@ export function Header() {
       <div className="wrap">
         <Link className="brand" href="/" aria-label="Nerve Protocol, home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/nerve-horizontal-blue.svg" alt="Nerve Protocol" />
+          <img src="/nerve-horizontal-white.svg" alt="Nerve Protocol" />
         </Link>
         <nav className="nav" aria-label="Main">
           {NAV.map(([href, label]) => <Action key={href} href={href}>{label}</Action>)}
