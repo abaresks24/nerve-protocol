@@ -1,4 +1,4 @@
-import { Action, Figure, Section, Symbol } from "./components";
+import { Action, Figure, MeltedSymbol, Section } from "./components";
 import { REPO, ref } from "@/data/run";
 
 export default function Home() {
@@ -15,7 +15,7 @@ export default function Home() {
             <Action href="/contracts">View contracts</Action>
           </div>
         </div>
-        <div className="hero-panel" role="img" aria-label="Blue gradient with the Nerve Protocol mark"><Symbol /></div>
+        <div className="hero-panel"><MeltedSymbol /></div>
       </div>
 
       <div className="facts">

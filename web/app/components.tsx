@@ -13,6 +13,37 @@ export function Symbol({ className }: { className?: string }) {
   );
 }
 
+/** The mark melted into the page: large, tone on tone, edges roughened by grain and fading to the right. */
+export function MeltedSymbol() {
+  const nodes = [[0,-124],[0,124],[-32,-62],[-32,62],[-106,-62],[-106,62],[0,0],[71,0],[108,62],[108,-62]];
+  const links = ["M0 -124C-2 -102 -32 -87 -32 -62","M-32 -62C-32 -39 0 -20 0 0","M0 124C-2 102 -32 87 -32 62","M-32 62C-32 39 0 20 0 0","M-106 -62H-32","M-106 62H-32","M0 0H71","M71 0C73 0 108 56 108 62"];
+  return (
+    <svg className="melted" viewBox="-190 -190 380 380" aria-hidden="true">
+      <defs>
+        <filter id="melt" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="5" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" result="d" />
+          <feGaussianBlur in="d" stdDeviation="1.2" result="b" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="grain" />
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 0.05" result="ga" />
+          <feComposite in="b" in2="ga" operator="in" />
+        </filter>
+        <linearGradient id="meltfill" gradientUnits="userSpaceOnUse" x1="-130" y1="-150" x2="130" y2="90">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.62" />
+          <stop offset="0.55" stopColor="#7BA0EA" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#7BA0EA" stopOpacity="0.04" />
+        </linearGradient>
+        <mask id="meltmask"><rect x="-190" y="-190" width="380" height="380" fill="url(#meltfade)" /></mask>
+        <linearGradient id="meltfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
+      </defs>
+      <g filter="url(#melt)" mask="url(#meltmask)">
+        <g fill="url(#meltfill)">{nodes.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={24} />)}</g>
+        <g fill="none" stroke="url(#meltfill)" strokeWidth={27} strokeLinecap="round">{links.map((d) => <path key={d} d={d} />)}</g>
+      </g>
+    </svg>
+  );
+}
+
 export function Action({ href, children, external }: { href: string; children: ReactNode; external?: boolean }) {
   return external
     ? <a className="action" href={href} target="_blank" rel="noreferrer">{children}</a>
