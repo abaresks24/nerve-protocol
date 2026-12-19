@@ -12,13 +12,21 @@ export default function Status() {
       <Section label="Real" first>
         <p>Verified on Stellar testnet.</p>
         <ul>
-          <li>Three contracts: pool, facility, revenue verifier.</li>
+          <li>Four contracts: pool, facility, revenue verifier, document registry.</li>
           <li>On-chain UltraHonk zero-knowledge verification of each monthly proof.</li>
           <li>Anti-replay by nullifier.</li>
           <li>The two-tranche waterfall and the write-down.</li>
           <li>Share and NAV accounting.</li>
           <li>Default after a grace period.</li>
           <li>Seven attacks refused.</li>
+        </ul>
+      </Section>
+
+      <Section label="Documents and audit">
+        <ul>
+          <li>The registry stores hashes of off-chain documents, auditor verdicts, and figures published with the borrower&apos;s signature.</li>
+          <li>The two documents in the demo are samples written for it. The auditor is a test account.</li>
+          <li>Registered and attested does not mean true. The registry makes the servicer&apos;s claims checkable. It does not check them.</li>
         </ul>
       </Section>
 

@@ -5,5 +5,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 stellar contract build
 mkdir -p deployments/wasm
-for c in pool facility revenue_verifier; do cp "target/wasm32v1-none/release/${c}.wasm" "deployments/wasm/${c}.wasm"; done
+for c in pool facility revenue_verifier registry; do cp "target/wasm32v1-none/release/${c}.wasm" "deployments/wasm/${c}.wasm"; done
 shasum -a 256 deployments/wasm/*.wasm

@@ -30,7 +30,7 @@ Takes about 2.5 to 4 minutes. It funds accounts via friendbot, deploys fresh con
 - `npm run gen:fixtures`: regenerate the proof fixtures used by the verifier tests
 
 ## Layout
-`contracts/{pool,facility,revenue_verifier}` Soroban contracts · `circuits/revenue` Noir circuit · `scripts/` toolchain, oracle mock, proving · `demo/run.ts` the end-to-end scenario.
+`contracts/{pool,facility,revenue_verifier,registry}` Soroban contracts · `circuits/revenue` Noir circuit · `scripts/` toolchain, oracle mock, proving · `demo/run.ts` the end-to-end scenario.
 
 ## Brand
 `brand/BRAND.md` holds the identity (logo, palette, type, tone). The terminal output in `demo/run.ts` uses `scripts/lib/term.ts`, which reads `brand/tokens.json`. Generated brand files are committed; rebuild with `python3 brand/build/build_all.py` (needs fonttools, brotli, uharfbuzz, Chrome). Not needed to run the protocol.

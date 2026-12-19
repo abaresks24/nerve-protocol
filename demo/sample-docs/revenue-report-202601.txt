@@ -1,0 +1,5 @@
+SAMPLE DOCUMENT FOR THE NERVE PROTOCOL DEMO. NOT A REAL REPORT.
+
+Revenue report, period 202601, Startup A (a test account).
+Revenue: 100,000 tUSDC (a demo input, not real data).
+Prepared by: the servicer. Reviewed by: the demo auditor account.

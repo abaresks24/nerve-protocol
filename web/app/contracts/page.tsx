@@ -9,6 +9,7 @@ export default function Contracts() {
     ["revenue_verifier", ref.contracts.revenue_verifier],
     ["pool", ref.contracts.pool],
     ["facility", ref.contracts.facility],
+    ["registry", ref.contracts.registry],
     ["tUSDC (SAC)", ref.contracts.tUSDC],
   ];
   return (

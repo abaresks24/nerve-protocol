@@ -1,4 +1,5 @@
 import {
+  authorizeEntry,
   Address, BASE_FEE, Keypair, Networks, Operation, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr, Asset,
 } from "@stellar/stellar-sdk";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,11 +22,13 @@ export const sv = {
   u64: (n: bigint | number) => nativeToScVal(BigInt(n), { type: "u64" }),
   u32: (n: number) => nativeToScVal(n, { type: "u32" }),
   bytes: (b: Buffer | Uint8Array) => xdr.ScVal.scvBytes(Buffer.from(b)),
+  bool: (b: boolean) => nativeToScVal(b, { type: "bool" }),
+  sym: (x: string) => nativeToScVal(x, { type: "symbol" }),
 };
 
 // ---- keys ----------------------------------------------------------------
 const KEYS_FILE = join(ROOT, "keys", "accounts.json");
-export const ACCOUNT_NAMES = ["issuer", "admin", "lenderSenior", "lenderJunior", "startupA", "startupB"] as const;
+export const ACCOUNT_NAMES = ["issuer", "admin", "lenderSenior", "lenderJunior", "startupA", "startupB", "auditor"] as const;
 export type AccountName = (typeof ACCOUNT_NAMES)[number];
 
 /** Test keys are generated locally on first run and never committed (keys/ is git-ignored). */
@@ -79,11 +82,24 @@ export async function view<T = unknown>(source: Keypair, contractId: string, fn:
 }
 
 /** Simulate, assemble, sign, submit and wait. Throws ContractFailure on a contract error. */
-export async function send(source: Keypair, op: xdr.Operation, label: string): Promise<TxResult> {
+export async function send(source: Keypair, op: xdr.Operation, label: string, cosign: Keypair[] = []): Promise<TxResult> {
   const tx = await build(source, [op]);
   const sim = await server.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(sim)) throw parseErr(sim.error);
-  const simRes = (sim as rpc.Api.SimulateTransactionSuccessResponse).transactionData.build().resources;
+  const ok = sim as rpc.Api.SimulateTransactionSuccessResponse;
+  const simRes = ok.transactionData.build().resources;
+  // Other signers (for example a borrower's consent) sign their own authorisation entries.
+  if (cosign.length && ok.result) {
+    const until = (await server.getLatestLedger()).sequence + 200;
+    ok.result.auth = await Promise.all(ok.result.auth.map(async (e) => {
+      const cr = e.credentials;
+      if (cr.type !== "sorobanCredentialsAddress" && cr.type !== "sorobanCredentialsAddressV2") return e;
+      const addr = cr.type === "sorobanCredentialsAddress" ? cr.address : cr.addressV2;
+      const who = Address.fromScAddress(addr.address).toString();
+      const kp = cosign.find((k) => k.publicKey() === who);
+      return kp ? authorizeEntry(e, kp, until, PASSPHRASE) : e;
+    }));
+  }
   const prepared = rpc.assembleTransaction(tx, sim).build();
   prepared.sign(source);
   const sent = await server.sendTransaction(prepared);
@@ -93,7 +109,12 @@ export async function send(source: Keypair, op: xdr.Operation, label: string): P
     await sleep(1000);
     res = await server.getTransaction(sent.hash);
   }
-  if (res.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new ContractFailure(`tx ${sent.hash} ${res.status}`);
+  if (res.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+    // Re-simulate the signed transaction: with auth entries present the node enforces them and says why it fails.
+    const again = await server.simulateTransaction(prepared).catch(() => undefined);
+    const reason = again && rpc.Api.isSimulationError(again) ? `: ${again.error.slice(0, 300)}` : "";
+    throw new ContractFailure(`tx ${sent.hash} ${res.status}${reason}`);
+  }
   txLog.push({ label, hash: sent.hash });
   return {
     hash: sent.hash,

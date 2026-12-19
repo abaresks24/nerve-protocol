@@ -1,0 +1,8 @@
+SAMPLE DOCUMENT FOR THE NERVE PROTOCOL DEMO. NOT A REAL CONTRACT.
+
+Facility agreement, sample.
+Lender of record: the protocol servicer, on behalf of the pool.
+Borrower: Startup A (a test account).
+Advance: 20,000 tUSDC. Repayment cap: 1.15x the advance.
+Repayment: a share of monthly revenue, proven in zero knowledge.
+Governing law and recourse: not defined. This file only exists so the registry has something to hash.

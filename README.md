@@ -65,18 +65,19 @@ Prerequisites: Node.js 20 or later, `git`, `curl`, internet access. Rust is not 
 npm ci && npm run demo
 ```
 
-It takes 2.5 to 4 minutes. It funds test accounts through friendbot, wraps `tUSDC`, deploys the three contracts, plays the scenario and prints one stellar.expert link per transaction. Proofs are generated live, about 0.3 s each. `nargo` and `bb` are downloaded and sha256-checked on first use. Test keys are generated into `./keys` and git-ignored. Environment variables: [AGENTS.md](AGENTS.md).
+It takes 2.5 to 4 minutes. It funds test accounts through friendbot, wraps `tUSDC`, deploys the four contracts, plays the scenario and prints one stellar.expert link per transaction. Proofs are generated live, about 0.3 s each. `nargo` and `bb` are downloaded and sha256-checked on first use. Test keys are generated into `./keys` and git-ignored. Environment variables: [AGENTS.md](AGENTS.md).
 
 The scenario:
 
 1. Fund accounts, wrap the `tUSDC` test asset.
-2. Deploy verifier (with the circuit's verification key), pool, facility.
+2. Deploy verifier (with the circuit's verification key), pool, facility, document registry.
 3. Senior lender deposits 70,000. Junior lender deposits 30,000.
-4. Open facility A (healthy SaaS) and B (will default). Each: 20,000 advance, 23,000 cap.
-5. Three months: oracle (mock), ZK proof, repayment verified on-chain, waterfall.
-6. B goes silent. Grace expires. Default declared. Junior absorbs the loss.
-7. Seven attacks, all refused: replayed proof, proof reused for another period, one flipped bit, under-declared amount, covenant breach (the circuit cannot produce a proof), early default declaration, repayment on a closed facility.
-8. Lenders redeem.
+4. Register two sample document hashes, an auditor validates one, a figure is published with the borrower's signature, and publishing without it is refused.
+5. Open facility A (healthy SaaS) and B (will default). Each: 20,000 advance, 23,000 cap.
+6. Three months: oracle (mock), ZK proof, repayment verified on-chain, waterfall.
+7. B goes silent. Grace expires. Default declared. Junior absorbs the loss.
+8. Seven attacks, all refused: replayed proof, proof reused for another period, one flipped bit, under-declared amount, covenant breach (the circuit cannot produce a proof), early default declaration, repayment on a closed facility.
+9. Lenders redeem.
 
 The scenario exists to exercise the contracts. Its amounts are test inputs, not yield or performance data, and nothing in it is shown as a track record.
 
@@ -96,16 +97,19 @@ Deployment, 2026-12-19. Each `npm run demo` deploys a fresh set and overwrites `
 
 | Contract | ID | |
 |---|---|---|
-| revenue_verifier | `CBCGIHVMMF5KMEG3CHXXYGBA5XFGCRPRIVYPEYLCXPAWCO5IS4QZYH3D` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBCGIHVMMF5KMEG3CHXXYGBA5XFGCRPRIVYPEYLCXPAWCO5IS4QZYH3D) |
-| pool | `CCAYXLP5U35IZKLOSBFCDKSCHHTYKCZKJA2ZM6RXCIICXFYESM6PFFF3` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CCAYXLP5U35IZKLOSBFCDKSCHHTYKCZKJA2ZM6RXCIICXFYESM6PFFF3) |
-| facility | `CB4AIP66GUJDVOD5FUDE4PT4PH5AVOFOTZK2BEX55SJFFHCR32L7VL65` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CB4AIP66GUJDVOD5FUDE4PT4PH5AVOFOTZK2BEX55SJFFHCR32L7VL65) |
+| revenue_verifier | `CC5EMB7Z2DUGNYWESBK3YIHLPZB6ZNMNKJAMIJ7TSEGL3MU7TXBFI7CJ` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CC5EMB7Z2DUGNYWESBK3YIHLPZB6ZNMNKJAMIJ7TSEGL3MU7TXBFI7CJ) |
+| pool | `CDLMNQ3XFKSYMP6OXUFDQIXIKPKX6LS3B6CAEIYS24SJTBLCOLMSNUO4` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CDLMNQ3XFKSYMP6OXUFDQIXIKPKX6LS3B6CAEIYS24SJTBLCOLMSNUO4) |
+| facility | `CBOUHPZNEHB3RILZ5XEJXDYU5I3V5IOYFP3F7W3XNZEIDMG5HHF4XN6L` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBOUHPZNEHB3RILZ5XEJXDYU5I3V5IOYFP3F7W3XNZEIDMG5HHF4XN6L) |
 | tUSDC (SAC, issuer `GAKCB6X6…VSXJ`) | `CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT) |
+| registry | `CA5J7ZO4UXBWGMGNMZRJMDPRPRBQ3DSUEH4WMKBVKYWX7B5J2L4K7H2S` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CA5J7ZO4UXBWGMGNMZRJMDPRPRBQ3DSUEH4WMKBVKYWX7B5J2L4K7H2S) |
 
 Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) simulates at about 119 M CPU instructions on Protocol 30. The 8,768-byte proof fits in one transaction. In the Rust test environment, verification alone costs about 78 M.
 
 ## Real, mocked, out of scope
 
-**Real, verified on testnet.** The three contracts. On-chain UltraHonk ZK verification of the monthly proof. Nullifier anti-replay. The two-tranche waterfall and write-down. Share and NAV accounting. Grace-period default. The attacks above being refused.
+**Real, verified on testnet.** The four contracts. On-chain UltraHonk ZK verification of the monthly proof. Nullifier anti-replay. The two-tranche waterfall and write-down. Share and NAV accounting. Grace-period default. The attacks above being refused.
+
+**Documents and audit.** The registry stores SHA-256 hashes of off-chain documents, auditor verdicts, and figures published with the borrower's signature. The demo's two documents are samples written for it. They are not contracts or reports. The auditor is a test account, not a firm. The registry proves a document was registered and attested. It does not prove the document is true.
 
 **Mocked.**
 - **Revenue oracle.** A local script holds a secp256k1 key and signs whatever revenue the demo gives it. No Stripe, bank or accounting integration. The oracle key hash is fixed at verifier deployment.
@@ -130,7 +134,7 @@ Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) 
 
 | Suite | Count | Command |
 |---|---:|---|
-| Contracts, Rust: pool 11, facility 8, verifier 7 (real ZK proofs: valid, forged, replayed, truncated, wrong statement) | 26 | `cargo test --workspace` |
+| Contracts, Rust: pool 11, facility 8, verifier 7 (real ZK proofs: valid, forged, replayed, truncated, wrong statement), registry 8 | 34 | `cargo test --workspace` |
 | Noir circuit accept and reject cases | 14 | `npm run circuit:test` |
 | TypeScript, oracle | 4 | `npm test` |
 
@@ -140,7 +144,7 @@ Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) 
 
 - Repo created 2026-12-18. The git history is the record. Deadline 2026-12-29.
 - **Third-party code, declared.** The verifier crate `ultrahonk_soroban_verifier` (Nethermind, MIT or Apache-2.0) is a dependency, not a copy. The Noir libraries `poseidon` (v0.4.0) and `sha256` (v0.3.0) from `noir-lang` are pulled by `nargo`. The sha256 pins of the `nargo` and `bb` archives in `scripts/install-toolchain.sh` come from that verifier repository's `toolchain` file. I also ran its reference ZK verification once on testnet as a feasibility spike (contract `CDWSVKPFML2B5WJOVSFXGS2Z7JXCB4IENKYDIHVGB3YBSFPGFLLCFMZB`, tx `1e3de3ba…18cb`). It is not part of this project.
-- Everything else (circuit, three contracts, tests, scripts, demo) was written for this hackathon.
+- Everything else (circuit, four contracts, tests, scripts, demo) was written for this hackathon.
 - **Brand.** Logo redrawn as vector from a supplied raster, palette and tokens in [`brand/`](brand/BRAND.md). Fonts are free (Schibsted Grotesk, Hanken Grotesk, IBM Plex Mono, SIL OFL), shipped with their licences.
 
 ## License

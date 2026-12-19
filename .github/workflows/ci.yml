@@ -20,7 +20,7 @@ jobs:
         run: |
           # Rebuilding needs stellar-cli (scripts/build-contracts.sh); CI only checks the committed artifacts.
           ls -l deployments/wasm/*.wasm
-          for f in pool facility revenue_verifier; do test "$(wc -c < deployments/wasm/$f.wasm)" -lt 65536; done
+          for f in pool facility revenue_verifier registry; do test "$(wc -c < deployments/wasm/$f.wasm)" -lt 65536; done
 
   typescript-and-circuit:
     runs-on: ubuntu-latest

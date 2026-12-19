@@ -1,5 +1,6 @@
 // Nerve Protocol end-to-end demo on Stellar testnet. One command: `npm run demo`.
-import { Keypair } from "@stellar/stellar-sdk";
+import { Keypair, scValToNative } from "@stellar/stellar-sdk";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { newOracleKey, randomSalt, type OracleKey } from "../scripts/lib/oracle.js";
@@ -79,11 +80,13 @@ async function main() {
     [sv.addr(acc.admin.publicKey()), sv.addr(token), sv.u32(7000), sv.u32(500)], "pool");
   const facility = await deployContract(acc.admin, wasm("facility"),
     [sv.addr(acc.admin.publicKey()), sv.addr(pool.id), sv.addr(verifier.id)], "facility");
+  const registry = await deployContract(acc.admin, wasm("registry"), [sv.addr(acc.admin.publicKey())], "registry");
   await send(acc.admin, await invoke(pool.id, "set_facility", [sv.addr(facility.id)]), "pool.set_facility");
   await send(acc.admin, await invoke(verifier.id, "set_facility", [sv.addr(facility.id)]), "verifier.set_facility");
   kv("verifier", `${short(verifier.id)}  ${c.soft("UltraHonk, zero-knowledge flavour")}`);
   kv("pool", short(pool.id));
   kv("facility", short(facility.id));
+  kv("registry", `${short(registry.id)}  ${c.soft("document hashes, audit verdicts, consented figures")}`);
 
   const nav = async () => {
     const [s, j] = await Promise.all([
@@ -102,8 +105,39 @@ async function main() {
   await send(acc.lenderJunior, await invoke(pool.id, "deposit", [sv.addr(acc.lenderJunior.publicKey()), sv.u32(1), sv.i128(depJ)]), "Junior deposit 30,000");
   await showNav("after deposits");
 
+  // ------------------------------------------------------------------ 4. documents, audit, consent
+  step("04", "Documents, audit and consent");
+  note("Only hashes go on-chain. The documents stay off-chain. These two are samples written for the demo.");
+  const sha = (f: string) => createHash("sha256").update(readFileSync(join(ROOT, "demo", "sample-docs", f))).digest();
+  const agreementHash = sha("facility-agreement.txt"), reportHash = sha("revenue-report-202601.txt");
+  await send(acc.admin, await invoke(registry.id, "set_auditor", [sv.addr(acc.auditor.publicKey()), sv.bool(true)]), "registry.set_auditor");
+  const reg = async (kind: number, h: Buffer, label: string) => {
+    const r = await send(acc.admin, await invoke(registry.id, "register_document", [sv.addr(acc.startupA.publicKey()), sv.u32(kind), sv.bytes(h)]), label);
+    return Number(scValToNative(r.returnValue!));
+  };
+  const docAgreement = await reg(0, agreementHash, "registry: agreement hash (Startup A)");
+  const docReport = await reg(1, reportHash, "registry: revenue report hash (Startup A)");
+  kv("agreement", `doc #${docAgreement}  sha256 ${agreementHash.toString("hex").slice(0, 16)}…`);
+  kv("revenue report", `doc #${docReport}  sha256 ${reportHash.toString("hex").slice(0, 16)}…`);
+  const validated = (id: number) => view<boolean>(acc.admin, registry.id, "is_validated", [sv.u32(id), sv.u32(1)]);
+  note(`Before the audit, agreement validated: ${await validated(docAgreement)}`);
+  await send(acc.auditor, await invoke(registry.id, "attest", [sv.u32(docAgreement), sv.addr(acc.auditor.publicKey()), sv.u32(0)]), "registry: auditor validates the agreement");
+  note(`After the auditor's verdict, agreement validated: ${await validated(docAgreement)}`);
+  const key = "rev_m1";
+  await send(acc.admin, await invoke(registry.id, "publish_figure", [sv.addr(acc.startupA.publicKey()), sv.sym(key), sv.i128(usd(100_000)), sv.u32(202601)]),
+    "registry: figure published with Startup A's consent", [acc.startupA]);
+  ok(`${c.text("PUBLISHED")}  Startup A revenue 202601 = ${fmt(usd(100_000))} ${c.soft("(a demo input), signed by servicer and borrower")}`);
+  try {
+    await send(acc.admin, await invoke(registry.id, "publish_figure", [sv.addr(acc.startupB.publicKey()), sv.sym(key), sv.i128(usd(60_000)), sv.u32(202601)]), "registry: figure without consent (must fail)");
+    bad("figure published without the borrower's signature. This should never happen."); process.exitCode = 1;
+  } catch {
+    const got = await view<unknown>(acc.admin, registry.id, "figure", [sv.addr(acc.startupB.publicKey()), sv.sym(key)]);
+    ok(`${c.text("REFUSED")}  publish a figure for Startup B without its signature`);
+    note("  registry: borrower authorisation missing" + (got == null ? ", nothing stored" : ", BUT A FIGURE EXISTS"));
+  }
+
   // ------------------------------------------------------------------ 4. facilities
-  step("04", "Underwriter opens two facilities");
+  step("05", "Underwriter opens two facilities");
   note("Advance 20,000 each. Cap 1.15x = 23,000. Rate is private, bound by a commitment.");
   const open = async (who: "A" | "B", kp: Keypair, c: { rateCommitment: bigint }) => {
     const s = specs[who];
@@ -147,7 +181,7 @@ async function main() {
   };
 
   // ------------------------------------------------------------------ 5. months
-  step("05", "Month 1: both startups prove revenue and repay");
+  step("06", "Month 1: both startups prove revenue and repay");
   note("Each row is one ZK proof verified on-chain. Revenue stays private; amount due is public.");
   repayHead();
   await repay("A", facA, acc.startupA, 202601, usd(100_000)); // due 8,000
@@ -158,7 +192,7 @@ async function main() {
   note("Startup B submits nothing for 202602 and 202603.");
 
   // ------------------------------------------------------------------ 7. attacks
-  step("06", "Attacks, all must be refused");
+  step("07", "Attacks, all must be refused");
   const attempt = async (name: string, f: () => Promise<unknown>) => {
     try { await f(); bad(`${name}: ACCEPTED. This should never happen.`); process.exitCode = 1; }
     catch (e) { ok(`${c.text("REFUSED")}  ${name}`); note("  " + why(e)); }
@@ -195,7 +229,7 @@ async function main() {
   await attempt("repay again on the closed facility", async () => simulate(acc.startupA, await repayOp(facA, 202604, 1n, a3.proof)));
 
   // ------------------------------------------------------------------ 6. default
-  step("07", "Startup B misses its due date: default declared");
+  step("08", "Startup B misses its due date: default declared");
   for (let i = 0; i < 40; i++) {
     if (await view<boolean>(acc.admin, facility.id, "is_defaultable", [sv.u32(facB)])) break;
     if (i === 0) note("Waiting for the grace period to elapse on-chain.");
@@ -211,7 +245,7 @@ async function main() {
   table([-10, 14, 14, 14], ["JUNIOR", fmt(preDefault.junior), fmt(postDefault.junior), c.alert("-" + fmt(loss[0]))]);
 
   // ------------------------------------------------------------------ 8. summary + exit
-  step("08", "Lenders redeem");
+  step("09", "Lenders redeem");
   note("Both lenders withdraw all of their shares.");
   const sh = (kp: Keypair, t: number) => view<bigint>(acc.admin, pool.id, "shares_of", [sv.u32(t), sv.addr(kp.publicKey())]);
   const outS = await send(acc.lenderSenior, await invoke(pool.id, "withdraw", [sv.addr(acc.lenderSenior.publicKey()), sv.u32(0), sv.i128(await sh(acc.lenderSenior, 0))]), "Senior withdraws all");
@@ -238,7 +272,7 @@ async function main() {
     token: { code: "tUSDC", issuer: asset.getIssuer(), sac: token, note: "test asset, not issued by Circle" },
     contracts: {
       revenue_verifier: { id: verifier.id, wasmHash: verifier.wasmHash }, pool: { id: pool.id, wasmHash: pool.wasmHash },
-      facility: { id: facility.id, wasmHash: facility.wasmHash },
+      facility: { id: facility.id, wasmHash: facility.wasmHash }, registry: { id: registry.id, wasmHash: registry.wasmHash },
     },
     accounts: Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, v.publicKey()])),
     facilities: { A: facA, B: facB },
