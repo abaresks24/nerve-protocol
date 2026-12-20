@@ -1,4 +1,4 @@
-import { Action, Figure, MeltedSymbol, Section, Tranches } from "./components";
+import { Action, MeltedSymbol, Section, Tranches } from "./components";
 import { REPO, ref } from "@/data/run";
 
 export default function Home() {
@@ -17,16 +17,6 @@ export default function Home() {
         </div>
         <div className="hero-panel"><MeltedSymbol /></div>
       </div>
-
-      <Section label="Measured">
-        <div className="figures">
-          <Figure label="Proof size" value="8,768" unit="bytes, one UltraHonk proof" />
-          <Figure label="Verification key" value="1,888" unit="bytes, stored at deployment" />
-          <Figure label="Proving time" value="0.3" unit="seconds, on a laptop" />
-          <Figure label="One repayment" value="119" unit="million CPU instructions, simulated" />
-        </div>
-        <p className="note">Measured on Stellar testnet with the test scenario in the repository. These are costs, not performance. CPU is simulated, not billed.</p>
-      </Section>
 
       <Section label="The model">
         <h2>Pay back a share of revenue.</h2>
