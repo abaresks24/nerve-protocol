@@ -62,7 +62,6 @@ export function Header() {
           {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
           <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
-        <span className="network"><i />Stellar testnet</span>
       </div>
     </header>
   );
