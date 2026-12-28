@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Lenders", description: "Senior is pa
 export default function Lenders() {
   return (
     <>
-      <PageHead label="For lenders" title="Senior is paid first. Junior earns more." lead="Two tranches fund every advance. You choose where you sit in the waterfall." />
+      <PageHead title="Senior is paid first. Junior earns more." lead="Two tranches fund every advance. You choose where you sit in the waterfall." />
 
       <Section label="Tranches" first>
         <Tranches />

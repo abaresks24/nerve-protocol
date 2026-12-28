@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Status", description: "What is real,
 export default function Status() {
   return (
     <>
-      <PageHead label="Status" title="Testnet. Oracle mocked. No audit." lead="A hackathon build for Stellar Hacks: Full Orbit. Here is what works and what does not exist." />
+      <PageHead title="Testnet. Oracle mocked. No audit." lead="What works today, what is simulated and what does not exist yet." />
 
       <Section label="Real" first>
         <p>Verified on Stellar testnet.</p>
@@ -39,7 +39,7 @@ export default function Status() {
         </ul>
       </Section>
 
-      <Section label="Out of scope">
+      <Section label="Not built yet">
         <ul>
           <li>Legal framework: SPV, assignment of receivables, enforcement.</li>
           <li>KYC and AML. Credit scoring.</li>

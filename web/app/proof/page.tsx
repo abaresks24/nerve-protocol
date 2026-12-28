@@ -17,7 +17,7 @@ const attacks: [string, string][] = [
 export default function Proof() {
   return (
     <>
-      <PageHead label="Zero-knowledge" title="Revenue stays private. The check does not." lead="Each repayment carries a proof. A Soroban contract verifies it before any money moves." />
+      <PageHead title="Revenue stays private. The check does not." lead="Each repayment carries a proof. A Soroban contract verifies it before any money moves." />
 
       <Section label="Measured" first>
         <div className="figures">

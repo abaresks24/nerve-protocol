@@ -41,13 +41,14 @@ export function MeltedSymbol() {
   );
 }
 
-export function Action({ href, children, external }: { href: string; children: ReactNode; external?: boolean }) {
+export function Action({ href, children, external, variant = "link" }: { href: string; children: ReactNode; external?: boolean; variant?: "primary" | "secondary" | "link" }) {
+  const cls = `action ${variant}`;
   return external
-    ? <a className="action" href={href} target="_blank" rel="noreferrer">{children}</a>
-    : <Link className="action" href={href}>{children}</Link>;
+    ? <a className={cls} href={href} target="_blank" rel="noreferrer">{children}</a>
+    : <Link className={cls} href={href}>{children}</Link>;
 }
 
-const NAV = [["/lenders", "Lenders"], ["/startups", "Fintechs"], ["/proof", "Proof"], ["/status", "Status"], ["/contracts", "Contracts"]] as const;
+const NAV = [["/lenders", "Earn"], ["/startups", "Borrow"], ["/proof", "Proof"], ["/status", "Status"], ["/contracts", "Contracts"]] as const;
 
 export function Header() {
   return (
@@ -58,9 +59,10 @@ export function Header() {
           <img src="/nerve-horizontal-white.svg" alt="Nerve Protocol" />
         </Link>
         <nav className="nav" aria-label="Main">
-          {NAV.map(([href, label]) => <Action key={href} href={href}>{label}</Action>)}
-          <Action href={REPO} external>GitHub</Action>
+          {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+          <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
+        <span className="network"><i />Stellar testnet</span>
       </div>
     </header>
   );
@@ -70,16 +72,15 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <div className="label">Nerve Protocol</div>
-        <div>
+        <div className="foot-top">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/nerve-horizontal-white.svg" alt="Nerve Protocol" />
           <div className="foot-links">
-            {NAV.map(([href, label]) => <Action key={href} href={href}>{label}</Action>)}
-            <Action href={REPO} external>GitHub</Action>
-            <Action href={`${REPO}/blob/main/brand/BRAND.md`} external>Brand</Action>
+            {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+            <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
           </div>
-          <p>Stellar testnet. The revenue oracle is mocked. tUSDC is a test token, not Circle&apos;s USDC. Nothing on this site is an offer or advice. The code is unaudited.</p>
-          <p>The tagline plays on « l&apos;argent est le nerf de la guerre ». MIT licence.</p>
         </div>
+        <p>Nerve Protocol runs on Stellar testnet with test tokens and a mocked revenue oracle. The code is unaudited. Nothing here is an offer or advice. MIT licence.</p>
       </div>
     </footer>
   );
@@ -88,18 +89,17 @@ export function Footer() {
 export function Section({ label, children, first }: { label: string; children: ReactNode; first?: boolean }) {
   return (
     <section className={`section${first ? " first" : ""}`}>
-      <div className="rail label">{label}</div>
-      <div>{children}</div>
+      <h2>{label}</h2>
+      <div className="body">{children}</div>
     </section>
   );
 }
 
-export function PageHead({ label, title, lead }: { label: string; title: string; lead: string }) {
+export function PageHead({ title, lead }: { label?: string; title: string; lead: string }) {
   return (
     <div className="page-head">
-      <div className="label" style={{ marginBottom: 16 }}>{label}</div>
       <h1>{title}</h1>
-      <p className="lead soft">{lead}</p>
+      <p className="lead">{lead}</p>
     </div>
   );
 }
@@ -114,16 +114,18 @@ export function Figure({ label, value, unit, loss }: { label: string; value: str
   );
 }
 
-/** Two tranche panels, dense rows under a large yield. Null metrics render as an em dash. */
+/** Two tranche cards: ticker, large yield, rows. Null metrics render as an em dash. */
 export function Tranches() {
   return (
     <div className="tranches">
       {tranches.map((t) => (
         <div className="tranche" key={t.ticker}>
-          <div className="label">{t.role} tranche</div>
-          <h3 className="ticker">{t.ticker}</h3>
-          <p className="soft">{t.line}</p>
-          <div className="label">Net yield</div>
+          <div className="t-head">
+            <h3 className="ticker">{t.ticker}</h3>
+            <span className="tag">{t.role}</span>
+          </div>
+          <p className="t-line">{t.line}</p>
+          <div className="t-yield-label">Net yield</div>
           <div className={`yield tn${t.yield ? "" : " empty"}`}>{t.yield ?? "—"}</div>
           <dl>
             {t.metrics.map((m) => (

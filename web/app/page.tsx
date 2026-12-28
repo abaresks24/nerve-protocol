@@ -1,67 +1,55 @@
-import { Action, MeltedSymbol, Section, Tranches } from "./components";
-import { REPO, ref } from "@/data/run";
+import { Action, MeltedSymbol, Tranches } from "./components";
+
+const steps = [
+  ["Deposit", "Lenders deposit USD into Senior or Junior. The pool funds advances to vetted fintechs."],
+  ["Repay with revenue", "Each month the fintech repays a share of its revenue, up to a fixed cap. A zero-knowledge proof shows the amount is right without revealing revenue or rate."],
+  ["Get paid in order", "Repayments go to Senior first, then Junior. Losses go the other way: Junior absorbs them first."],
+];
+
+const trust = [
+  ["Rules in the contract", "The waterfall, the loss order and the share accounting are public and deterministic."],
+  ["Private revenue", "Revenue and the negotiated rate stay off-chain. Every repayment is checked by a verifier contract before money moves."],
+  ["Documents you can check", "Agreements and reports are anchored by hash, validated by an auditor, and published only with the borrower's signature."],
+];
 
 export default function Home() {
   return (
     <>
       <div className="hero">
         <div>
-          <div className="label" style={{ marginBottom: 24 }}>Revenue-based financing / Stellar testnet</div>
           <h1>Capital is the nerve of war.</h1>
-          <p className="lead soft">Revenue-based financing for fintechs worldwide. Repaid pro rata. Proven in zero-knowledge.</p>
+          <p className="lead">Revenue-based financing for fintechs worldwide. Lend in USD, earn from real revenue, repaid pro rata.</p>
           <div className="actions">
-            <Action href="#how">How it works</Action>
-            <Action href="/proof">Read the proof</Action>
-            <Action href="/contracts">View contracts</Action>
+            <Action href="/lenders" variant="primary">Earn</Action>
+            <Action href="/startups" variant="secondary">Borrow</Action>
           </div>
         </div>
         <div className="hero-panel"><MeltedSymbol /></div>
       </div>
 
-      <Section label="The model">
-        <h2>Pay back a share of revenue.</h2>
-        <p>A fintech with recurring revenue borrows an advance, in USD. It repays a fixed percentage of each month&apos;s revenue until it reaches a cap, here 1.15 times the advance. No equity, no fixed instalment.</p>
-        <p>The loan is funded by a pool with two tranches. Senior is paid first and earns less. Junior takes losses first and earns the rest.</p>
-      </Section>
-
-      <Section label="How it works">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="diagramwrap"><img className="diagram" src="/how-it-works.svg" alt="Lenders deposit into a pool with a Senior and a Junior tranche. The pool advances funds to a facility, which pays a startup. The startup repays with a zero-knowledge proof checked by a verifier. A mocked oracle signs revenue." /></div>
-        <ol className="steps" style={{ marginTop: 24 }}>
-          <li><span className="k">01</span><span>Lenders deposit tUSDC into Senior or Junior.</span></li>
-          <li><span className="k">02</span><span>An underwriter opens a facility: advance, cap, revenue covenant, private rate.</span></li>
-          <li><span className="k">03</span><span>Each month the startup proves its revenue in zero knowledge and repays its share.</span></li>
-          <li><span className="k">04</span><span>The pool pays Senior first, then Junior.</span></li>
-          <li><span className="k">05</span><span>Past the grace period, the underwriter declares a default. Junior takes the loss first.</span></li>
-        </ol>
-        <Action href="/lenders">For lenders</Action>
-        {"  "}
-        <Action href="/startups">For fintechs</Action>
-      </Section>
-
-      <Section label="Two tranches">
+      <section className="section first">
+        <h2>Two tranches</h2>
         <Tranches />
-      </Section>
+      </section>
 
-      <Section label="Why this design">
-        <div className="cols">
-          <div>
-            <h3>On-chain</h3>
-            <p>The waterfall, the loss order and the share accounting are public and deterministic. A lender can read the rules the money follows.</p>
-          </div>
-          <div>
-            <h3>Zero-knowledge</h3>
-            <p>Monthly revenue and the negotiated rate are sensitive. A proof shows the repayment is correct without publishing either.</p>
-            <Action href="/proof">Read the proof</Action>
-          </div>
+      <section className="section">
+        <h2>How it works</h2>
+        <div className="grid3">
+          {steps.map(([t, d], i) => (
+            <div key={t} className="item"><span className="num">{i + 1}</span><h3>{t}</h3><p>{d}</p></div>
+          ))}
         </div>
-      </Section>
+      </section>
 
-      <Section label="Run it">
-        <p>One command creates test accounts, deploys the contracts to Stellar testnet and plays the whole scenario, ending with a link per transaction. About three minutes.</p>
-        <pre>npm ci &amp;&amp; npm run demo</pre>
-        <Action href={REPO} external>View on GitHub</Action>
-      </Section>
+      <section className="section">
+        <h2>Built to be checked</h2>
+        <div className="grid3">
+          {trust.map(([t, d]) => (
+            <div key={t} className="item"><h3>{t}</h3><p>{d}</p></div>
+          ))}
+        </div>
+        <div className="actions"><Action href="/proof">How the proof works</Action></div>
+      </section>
     </>
   );
 }

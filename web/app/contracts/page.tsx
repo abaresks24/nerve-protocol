@@ -14,14 +14,14 @@ export default function Contracts() {
   ];
   return (
     <>
-      <PageHead label="On-chain" title="Contracts." lead={`Deployed on Stellar testnet, ${ref.date}.`} />
+      <PageHead title="Contracts." lead={`Deployed on Stellar testnet, ${ref.date}.`} />
 
       <Section label="Contracts" first>
         <div className="tablewrap">
           <table>
             <thead><tr><th>Name</th><th>ID</th><th></th></tr></thead>
             <tbody>{rows.map(([n, id]) => (
-              <tr key={n}><td>{n}</td><td className="mono">{id}</td><td><Action href={contractUrl(id)} external>View on explorer</Action></td></tr>
+              <tr key={n}><td>{n}</td><td className="mono">{id}</td><td><Action href={contractUrl(id)} external>Explorer</Action></td></tr>
             ))}</tbody>
           </table>
         </div>

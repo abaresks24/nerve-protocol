@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Fintechs", description: "Repay a sha
 export default function Startups() {
   return (
     <>
-      <PageHead label="For fintechs" title="Repay a share of revenue. Keep the numbers private." lead="An advance with no equity and no fixed instalment. Each month you prove what you owe." />
+      <PageHead title="Repay a share of revenue. Keep the numbers private." lead="An advance with no equity and no fixed instalment. Each month you prove what you owe." />
 
       <Section label="A facility" first>
         <p>An underwriter opens one facility per fintech. Each facility fixes these terms.</p>
