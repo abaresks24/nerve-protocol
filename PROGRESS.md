@@ -2,29 +2,15 @@
 
 Project name: Nerve Protocol (called Flowline until 2026-12-19; package and crate names keep the old prefix).
 
-Last update: 2026-12-19.
+Last update: 2026-12-29 (submission day).
 
 ## Done
-- ZK spike on Stellar testnet (reference circuit, Nethermind verifier `develop`, ZK flavour): verified on-chain.
-- Noir circuit `circuits/revenue` (oracle ECDSA secp256k1 attestation, private rate bound to a Poseidon2 commitment, `floor(revenue*rate/10000)`, covenant `revenue >= min_revenue`) with 14 accept/reject cases (`npm run circuit:test`).
-- Contracts: `pool` (two tranches, shares/NAV, sequential waterfall, write-down), `facility` (open → active → repaid | defaulted), `revenue_verifier` (UltraHonk ZK verification + `(startup_id, period)` nullifier).
-- 26 Rust tests (8 facility, 11 pool, 7 verifier incl. real ZK proofs, forged/replayed/truncated cases) + 4 TS tests.
-- `npm run demo` end to end on testnet (≈2.5 min): deposits, two facilities, 3 months, default, attacks refused, redemptions. Reference run recorded in `deployments/testnet.json`.
-- `cargo fmt`/`clippy -D warnings` clean, TypeScript strict typecheck, GitHub Actions workflow, MIT licence.
+- Noir circuit `circuits/revenue`: oracle ECDSA secp256k1 attestation, private rate bound to a Poseidon2 commitment, `floor(revenue*rate/10000)`, covenant `revenue >= min_revenue`. 14 accept and reject cases.
+- Contracts: `pool` (two tranches, shares and NAV, sequential waterfall, write-down), `facility` (open, then repaid or defaulted), `revenue_verifier` (UltraHonk ZK verification and `(startup_id, period)` nullifier), `registry` (document hashes, auditor verdicts, figures published with the borrower's signature).
+- 34 Rust tests, 14 circuit tests, 4 TypeScript tests. `cargo fmt` and `clippy -D warnings` clean. CI green on `main`.
+- `npm run demo` end to end on Stellar testnet (about 3 minutes). Everything is in USD (`tUSDC` test asset).
+- Brand identity and a static Next.js site in `web/`, live at https://nerve-protocol.vercel.app.
 
-## In progress
-- Nothing.
-
-## Blocked
-- Nothing. The signed-attestation fallback was NOT needed (ZK path works), so it was not built.
-
-## Cut / out of scope
-- Web dashboard (cut first, per plan).
-- Real revenue provider, KYC, legal wrapper, audit (see README "What's real vs mocked").
-- CI has not been executed on GitHub yet (repo not pushed); the same commands pass locally.
-
-## 2026-12-19: brand
-- Logo redrawn as vector (`brand/logo`), palette and tokens, free fonts with OFL licences, README banner, OG image, how-it-works diagram.
-- README rewritten in the brand voice. CLI demo output restyled (`scripts/lib/term.ts`), logic unchanged.
-- Contracts unchanged, so the README contract IDs and hashes still describe the 2026-12-18 reference run.
-- Pushed to https://github.com/abaresks24/nerve-protocol. CI green on `main` (Rust job and TypeScript plus circuit job). WASM rebuild removed from CI.
+## Not built
+- Revenue splitter ("mailbox") that repays first and pays the rest out through a Stellar anchor. Designed, not started. A facility does not yet require a validated agreement document to open.
+- Real revenue oracle, KYC, legal wrapper, audit, mainnet. See README "Real, mocked, out of scope".

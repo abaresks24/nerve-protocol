@@ -54,6 +54,7 @@ Rounding is floor, in the pool's favour.
 | `pool` | `contracts/pool` | tranches, shares, NAV, waterfall, write-down |
 | `facility` | `contracts/facility` | Active, then Repaid or Defaulted. Grace period, default declaration |
 | `revenue_verifier` | `contracts/revenue_verifier` | verifies the proof, burns the `(startup_id, period)` nullifier |
+| `registry` | `contracts/registry` | document hashes, auditor verdicts, figures published with the borrower's signature |
 | circuit | `circuits/revenue` | the three statements above, in Noir |
 | tooling | `scripts/`, `demo/` | pinned toolchain, mock oracle, proving, deployment, demo |
 
@@ -85,7 +86,7 @@ Other commands: `npm run test:all` (typecheck, TS tests, circuit tests, Rust tes
 
 ## Website
 
-`web/` is a Next.js site in the same brand: home, lenders, startups, proof, status, contracts. It is static and reads the deployed contract IDs from `web/data/deployment.json` (refresh with `npm run sync-data` inside `web/`). There is no wallet and no live app. It shows what the demo did.
+`web/` is a Next.js site in the same brand: home, lenders, startups, proof, status, contracts. It is static and reads the deployed contract IDs from `web/data/deployment.json` (refresh with `npm run sync-data` inside `web/`). There is no wallet and no live app: the site explains the protocol and lists the contracts. Tranche figures stay empty until there is real data.
 
 ```bash
 cd web && npm ci && npm run dev
@@ -117,7 +118,7 @@ Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) 
 - **Underwriter** is an admin account. **Startups and lenders** are friendbot accounts. No identity.
 - **Time.** Facility B uses a 20 s period and 10 s grace so the default happens during the demo. A real period would be about a month.
 
-**Out of scope.** Legal framework (SPV, assignment of receivables, enforcement). KYC and AML. Credit scoring. An audit of any of this code. Mainnet. A web dashboard (cut, per plan). Multiple oracles and key rotation. Upgradeability. Pro-rata or queued withdrawals when cash is lent out.
+**Out of scope.** Legal framework (SPV, assignment of receivables, enforcement). KYC and AML. Credit scoring. An audit of any of this code. Mainnet. A wallet-connected app: the website is read-only. Multiple oracles and key rotation. Upgradeability. Pro-rata or queued withdrawals when cash is lent out.
 
 ## Security notes
 
