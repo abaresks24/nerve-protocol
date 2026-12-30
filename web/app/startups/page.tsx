@@ -35,6 +35,11 @@ export default function Startups() {
         </ol>
       </Section>
 
+      <Section label="Paid by bank transfer">
+        <p>A fintech does not need a crypto wallet. The advance lands in a mailbox contract that pays it out through a Stellar anchor, as a USD transfer to a bank account. Revenue comes back the same way: the mailbox repays the pool first and pays the rest out.</p>
+        <p className="note">Today the payout is simulated with a test account. The anchor flow, KYB and the bank account are not built.</p>
+      </Section>
+
       <Section label="What stays private">
         <div className="tablewrap">
           <table>

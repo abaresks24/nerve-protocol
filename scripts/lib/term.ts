@@ -32,7 +32,7 @@ export const padL = (s: string, n: number) => s.padStart(n);
 export const padR = (s: string, n: number) => s.padEnd(n);
 
 /** Three-to-five-line mark, then the wordmark and one line of context. */
-export function banner(network: string, rpc: string) {
+export function banner(network: string, rpc: string, assetNote?: string) {
   const mark = ["    o", " o─┐ ╲       o", "    ╲─┬╮", " o─┘ ╱", "    o"];
   const side = [
     "",
@@ -45,7 +45,7 @@ export function banner(network: string, rpc: string) {
   mark.forEach((m, i) => say("  " + c.blue(padR(m, 20)) + side[i]));
   say();
   say("  " + label("network") + "  " + c.text(network) + "   " + label("rpc") + "  " + c.text(rpc));
-  say("  " + c.soft("Revenue oracle is mocked. tUSDC is a test token, not Circle's USDC."));
+  say("  " + c.soft(assetNote ?? "Revenue oracle is mocked. tUSDC is a test token, not Circle's USDC."));
 }
 
 export function step(n: string, title: string) {

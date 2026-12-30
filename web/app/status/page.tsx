@@ -12,7 +12,7 @@ export default function Status() {
       <Section label="Real" first>
         <p>Verified on Stellar testnet.</p>
         <ul>
-          <li>Four contracts: pool, facility, revenue verifier, document registry.</li>
+          <li>Five contracts: pool, facility, revenue verifier, document registry, revenue mailbox.</li>
           <li>On-chain UltraHonk zero-knowledge verification of each monthly proof.</li>
           <li>Anti-replay by nullifier.</li>
           <li>The two-tranche waterfall and the write-down.</li>
@@ -27,6 +27,14 @@ export default function Status() {
           <li>The registry stores hashes of off-chain documents, auditor verdicts, and figures published with the borrower&apos;s signature.</li>
           <li>The two documents in the demo are samples written for it. The auditor is a test account.</li>
           <li>Registered and attested does not mean true. The registry makes the servicer&apos;s claims checkable. It does not check them.</li>
+        </ul>
+      </Section>
+
+      <Section label="Mailbox">
+        <ul>
+          <li>The mailbox is the borrower&apos;s receiving address. It repays the pool first, then pays the rest out.</li>
+          <li>The payout goes to a test account that stands in for a Stellar anchor. No real bank transfer happens.</li>
+          <li>A real payout needs an anchor&apos;s USD withdrawal flow, KYB and a bank account. None of it is built.</li>
         </ul>
       </Section>
 

@@ -28,7 +28,7 @@ export const sv = {
 
 // ---- keys ----------------------------------------------------------------
 const KEYS_FILE = join(ROOT, "keys", "accounts.json");
-export const ACCOUNT_NAMES = ["issuer", "admin", "lenderSenior", "lenderJunior", "startupA", "startupB", "auditor"] as const;
+export const ACCOUNT_NAMES = ["issuer", "admin", "lenderSenior", "lenderJunior", "startupA", "startupB", "auditor", "anchor"] as const;
 export type AccountName = (typeof ACCOUNT_NAMES)[number];
 
 /** Test keys are generated locally on first run and never committed (keys/ is git-ignored). */
@@ -148,7 +148,7 @@ export function tusdcAsset(issuer: Keypair) { return new Asset("tUSDC", issuer.p
 
 export async function ensureSac(source: Keypair, asset: Asset): Promise<string> {
   const id = asset.contractId(PASSPHRASE);
-  try { await send(source, Operation.createStellarAssetContract({ asset }), "wrap tUSDC as Stellar Asset Contract"); }
+  try { await send(source, Operation.createStellarAssetContract({ asset }), `wrap ${asset.getCode()} as Stellar Asset Contract`); }
   catch (e) { if (!/already exists|ExistingValue|Storage/.test(String(e))) throw e; }
   return id;
 }
@@ -165,4 +165,4 @@ export async function classic(source: Keypair, op: xdr.Operation, label: string)
   return sent.hash;
 }
 
-export { BASE_FEE, Operation };
+export { BASE_FEE, Operation, Asset };

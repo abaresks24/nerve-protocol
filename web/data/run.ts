@@ -11,6 +11,7 @@ export const ref = {
     pool: run.contracts.pool.id,
     facility: run.contracts.facility.id,
     registry: run.contracts.registry.id,
+    mailbox: run.contracts.mailbox.id,
     tUSDC: run.token.sac,
   },
   issuer: run.token.issuer,

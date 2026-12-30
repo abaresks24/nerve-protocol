@@ -10,6 +10,7 @@ export default function Contracts() {
     ["pool", ref.contracts.pool],
     ["facility", ref.contracts.facility],
     ["registry", ref.contracts.registry],
+    ["mailbox (Startup A)", ref.contracts.mailbox],
     ["tUSDC (SAC)", ref.contracts.tUSDC],
   ];
   return (

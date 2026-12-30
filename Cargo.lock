@@ -1181,6 +1181,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mailbox"
+version = "0.1.0"
+dependencies = [
+ "facility",
+ "flowline-interfaces",
+ "pool",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

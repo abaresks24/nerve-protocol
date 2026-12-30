@@ -259,6 +259,20 @@ impl FacilityContract {
         Ok((junior_loss, senior_loss))
     }
 
+    /// What can still be collected before the repayment cap is reached.
+    pub fn remaining(env: Env, facility_id: u32) -> Result<i128, Error> {
+        let f = load(&env, facility_id)?;
+        Ok(if f.status == Status::Active {
+            f.cap - f.repaid
+        } else {
+            0
+        })
+    }
+
+    pub fn advance_of(env: Env, facility_id: u32) -> Result<i128, Error> {
+        Ok(load(&env, facility_id)?.advance)
+    }
+
     pub fn get_facility(env: Env, facility_id: u32) -> Result<Facility, Error> {
         load(&env, facility_id)
     }

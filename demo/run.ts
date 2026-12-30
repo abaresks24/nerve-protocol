@@ -7,12 +7,19 @@ import { newOracleKey, randomSalt, type OracleKey } from "../scripts/lib/oracle.
 import { buildVk, computeCommitments, prove, type ProofInput } from "../scripts/lib/noir.js";
 import { ROOT } from "../scripts/lib/paths.js";
 import {
-  ContractFailure, Operation, PASSPHRASE, classic, deployContract, ensureFunded, ensureSac, explorerContract,
+  Asset, ContractFailure, Operation, PASSPHRASE, classic, deployContract, ensureFunded, ensureSac, explorerContract,
   explorerTx, invoke, loadAccounts, send, simulate, sleep, sv, tusdcAsset, txLog, view, RPC_URL,
 } from "../scripts/lib/stellar.js";
 import { banner, bad, c, kv, note, ok, rule, say, step, table } from "../scripts/lib/term.js";
 
-const USD = 10_000_000n; // tUSDC has 7 decimals
+// Default: tUSDC, a test asset the demo mints itself. `USDC=circle`: Circle's testnet USDC, which comes from
+// Circle's faucet (10 USDC per address per 24 h), so every scenario amount is divided by 10,000.
+const CIRCLE = process.env.USDC === "circle";
+const CIRCLE_ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+const SYM = CIRCLE ? "USDC" : "tUSDC";
+// DEMO_SMALL=1 runs the small amounts with tUSDC, to check the Circle-sized scenario without a faucet.
+const SMALL = CIRCLE || process.env.DEMO_SMALL === "1";
+const USD = SMALL ? 1_000n : 10_000_000n; // both assets have 7 decimals
 const usd = (n: number) => BigInt(n) * USD;
 const fmt = (x: bigint) => (Number(x) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const hex32 = (n: bigint) => Buffer.from(n.toString(16).padStart(64, "0"), "hex");
@@ -34,31 +41,44 @@ const wasm = (n: string) => readFileSync(join(ROOT, "deployments", "wasm", `${n}
 
 async function main() {
   const t0 = Date.now();
-  banner("Stellar testnet", RPC_URL);
+  banner("Stellar testnet", RPC_URL, CIRCLE ? "Circle's testnet USDC, scenario amounts divided by 10,000. Revenue oracle is mocked." : undefined);
   const acc = loadAccounts();
 
   // ------------------------------------------------------------------ 1. accounts + tUSDC
-  step("01", "Accounts and the tUSDC test asset");
+  step("01", CIRCLE ? "Accounts and Circle's testnet USDC" : "Accounts and the tUSDC test asset");
   const funded = await Promise.all(Object.values(acc).map((k) => ensureFunded(k)));
   kv("friendbot", `${funded.filter(Boolean).length} accounts funded, ${funded.filter((f) => !f).length} reused`);
-  const asset = tusdcAsset(acc.issuer);
+  const asset = CIRCLE ? new Asset("USDC", CIRCLE_ISSUER) : tusdcAsset(acc.issuer);
   const token = await ensureSac(acc.admin, asset);
-  kv("asset", `tUSDC  ${c.soft("test asset, not issued by Circle")}`);
+  kv("asset", CIRCLE ? `USDC  ${c.soft("issued by Circle, testnet")}` : `tUSDC  ${c.soft("test asset, not issued by Circle")}`);
   kv("issuer", short(asset.getIssuer()!));
   kv("token contract", short(token));
-  const holders = [acc.lenderSenior, acc.lenderJunior, acc.startupA, acc.startupB];
+  const holders = [acc.lenderSenior, acc.lenderJunior, acc.startupA, acc.startupB, acc.anchor];
   const bal = async (a: Keypair) => view<bigint>(acc.admin, token, "balance", [sv.addr(a.publicKey())]).catch(() => -1n);
   for (const h of holders) {
-    if ((await bal(h)) < 0n) await classic(h, Operation.changeTrust({ asset }), `trustline tUSDC (${h.publicKey().slice(0, 6)}…)`);
+    if ((await bal(h)) < 0n) await classic(h, Operation.changeTrust({ asset }), `trustline ${SYM} (${h.publicKey().slice(0, 6)}…)`);
   }
   const want = new Map<string, bigint>([
     [acc.lenderSenior.publicKey(), usd(80_000)], [acc.lenderJunior.publicKey(), usd(40_000)],
-    [acc.startupA.publicKey(), usd(30_000)], [acc.startupB.publicKey(), usd(30_000)],
+    [acc.startupA.publicKey(), usd(60_000)], [acc.startupB.publicKey(), usd(30_000)], [acc.anchor.publicKey(), 0n],
   ]);
-  for (const h of holders) {
+  if (CIRCLE) {
+    const short_: string[] = [];
+    for (const h of holders) {
+      const need = want.get(h.publicKey())!, have = await bal(h);
+      if (have < need) short_.push(`${h.publicKey()}  needs ${fmt(need)} USDC, has ${fmt(have)}`);
+    }
+    if (short_.length) {
+      bad("These accounts need USDC from Circle's faucet (https://faucet.circle.com, Stellar Testnet, 10 USDC per address per 24 h):");
+      short_.forEach((l) => note(l));
+      note("Fund them, then run the demo again. Without USDC=circle the demo mints its own tUSDC and needs no faucet.");
+      process.exit(2);
+    }
+  }
+  for (const h of CIRCLE ? [] : holders) {
     const have = await bal(h);
     const need = want.get(h.publicKey())!;
-    if (have < need) await classic(acc.issuer, Operation.payment({ destination: h.publicKey(), asset, amount: ((need - have) / 10n ** 7n).toString() }), `issue tUSDC to ${h.publicKey().slice(0, 6)}…`);
+    if (need > 0n && have < need) await classic(acc.issuer, Operation.payment({ destination: h.publicKey(), asset, amount: (Number(need - have) / 1e7).toFixed(7) }), `issue ${SYM} to ${h.publicKey().slice(0, 6)}…`);
   }
 
   // ------------------------------------------------------------------ 2. deploy
@@ -81,12 +101,17 @@ async function main() {
   const facility = await deployContract(acc.admin, wasm("facility"),
     [sv.addr(acc.admin.publicKey()), sv.addr(pool.id), sv.addr(verifier.id)], "facility");
   const registry = await deployContract(acc.admin, wasm("registry"), [sv.addr(acc.admin.publicKey())], "registry");
+  const payoutRef = createHash("sha256").update("demo bank destination, not a real account").digest();
+  const mailbox = await deployContract(acc.admin, wasm("mailbox"), [
+    sv.addr(acc.admin.publicKey()), sv.addr(acc.startupA.publicKey()), sv.addr(token), sv.addr(pool.id), sv.addr(acc.anchor.publicKey()), sv.bytes(payoutRef),
+  ], "mailbox (Startup A)");
   await send(acc.admin, await invoke(pool.id, "set_facility", [sv.addr(facility.id)]), "pool.set_facility");
   await send(acc.admin, await invoke(verifier.id, "set_facility", [sv.addr(facility.id)]), "verifier.set_facility");
   kv("verifier", `${short(verifier.id)}  ${c.soft("UltraHonk, zero-knowledge flavour")}`);
   kv("pool", short(pool.id));
   kv("facility", short(facility.id));
   kv("registry", `${short(registry.id)}  ${c.soft("document hashes, audit verdicts, consented figures")}`);
+  kv("mailbox", `${short(mailbox.id)}  ${c.soft("Startup A's receiving address: repays the pool first, pays out the rest")}`);
 
   const nav = async () => {
     const [s, j] = await Promise.all([
@@ -99,10 +124,10 @@ async function main() {
   const showNav = async (tag: string) => { const n = await nav(); navHead(); table([-10, 14, 14, -1], ["", fmt(n.senior), fmt(n.junior), ""]); note(tag); return n; };
 
   // ------------------------------------------------------------------ 3. deposits
-  step("03", "Lenders deposit: Senior 70,000, Junior 30,000 tUSDC");
+  step("03", `Lenders deposit: Senior ${fmt(usd(70_000))}, Junior ${fmt(usd(30_000))} ${SYM}`);
   const depS = usd(70_000), depJ = usd(30_000);
-  await send(acc.lenderSenior, await invoke(pool.id, "deposit", [sv.addr(acc.lenderSenior.publicKey()), sv.u32(0), sv.i128(depS)]), "Senior deposit 70,000");
-  await send(acc.lenderJunior, await invoke(pool.id, "deposit", [sv.addr(acc.lenderJunior.publicKey()), sv.u32(1), sv.i128(depJ)]), "Junior deposit 30,000");
+  await send(acc.lenderSenior, await invoke(pool.id, "deposit", [sv.addr(acc.lenderSenior.publicKey()), sv.u32(0), sv.i128(depS)]), `Senior deposit ${fmt(depS)}`);
+  await send(acc.lenderJunior, await invoke(pool.id, "deposit", [sv.addr(acc.lenderJunior.publicKey()), sv.u32(1), sv.i128(depJ)]), `Junior deposit ${fmt(depJ)}`);
   await showNav("after deposits");
 
   // ------------------------------------------------------------------ 4. documents, audit, consent
@@ -138,20 +163,26 @@ async function main() {
 
   // ------------------------------------------------------------------ 4. facilities
   step("05", "Underwriter opens two facilities");
-  note("Advance 20,000 each. Cap 1.15x = 23,000. Rate is private, bound by a commitment.");
-  const open = async (who: "A" | "B", kp: Keypair, c: { rateCommitment: bigint }) => {
+  note(`Advance ${fmt(usd(20_000))} each. Cap 1.15x = ${fmt(usd(23_000))}. Rate is private, bound by a commitment.`);
+  const open = async (who: "A" | "B", borrower: string, c: { rateCommitment: bigint }) => {
     const s = specs[who];
     const r = await send(acc.admin, await invoke(facility.id, "open_facility", [
-      sv.addr(kp.publicKey()), sv.u64(s.id), sv.i128(s.advance), sv.u32(s.capBps), sv.bytes(hex32(c.rateCommitment)),
+      sv.addr(borrower), sv.u64(s.id), sv.i128(s.advance), sv.u32(s.capBps), sv.bytes(hex32(c.rateCommitment)),
       sv.u64(s.minRevenue), sv.u64(s.periodSecs), sv.u64(s.graceSecs),
     ]), `open facility ${who} (${who === "A" ? "healthy SaaS" : "will default"})`);
     return Number((await import("@stellar/stellar-sdk")).scValToNative(r.returnValue!));
   };
-  const facA = await open("A", acc.startupA, cA);
-  const facB = await open("B", acc.startupB, cB);
+  const facA = await open("A", mailbox.id, cA);
+  const facB = await open("B", acc.startupB.publicKey(), cB);
   kv("startup a", `facility #${facA}  covenant: revenue >= ${fmt(specs.A.minRevenue)} a month`);
   kv("startup b", `facility #${facB}  period 20s + 10s grace ${c.soft("(compressed for the demo)")}`);
   await showNav("Advances are carried at book value, so NAV does not move.");
+
+  // The advance of A lands in its mailbox, then goes out to the anchor.
+  await send(acc.admin, await invoke(mailbox.id, "bind", [sv.addr(facility.id), sv.u32(facA)]), "mailbox.bind (Startup A)");
+  note(`Startup A's advance landed in its mailbox: ${fmt(await bal({ publicKey: () => mailbox.id } as Keypair))}`);
+  await send(acc.admin, await invoke(mailbox.id, "release_advance", []), "mailbox pays the advance out to the anchor");
+  ok(`${c.text("PAYOUT")}  ${fmt(specs.A.advance)} sent to the anchor account ${c.soft("(stands in for a USD bank transfer by ACH or wire; simulated)")}`);
 
   // ------------------------------------------------------------------ repayment helper
   const proofInput = (who: "A" | "B", period: number, revenue: bigint): ProofInput => {
@@ -161,8 +192,14 @@ async function main() {
       amountDue: (revenue * s.rateBps) / 10000n, oracle, oracleKeyHash: c.oracleKeyHash, rateCommitment: c.rateCommitment,
     };
   };
+  // Startup A repays through its mailbox, Startup B calls the facility directly.
   const repayOp = async (fid: number, period: number, amountDue: bigint, proof: Buffer) =>
-    invoke(facility.id, "repay", [sv.u32(fid), sv.u64(period), sv.u64(amountDue), sv.bytes(proof)]);
+    fid === facA
+      ? invoke(mailbox.id, "settle", [sv.u64(period), sv.u64(amountDue), sv.bytes(proof)])
+      : invoke(facility.id, "repay", [sv.u32(fid), sv.u64(period), sv.u64(amountDue), sv.bytes(proof)]);
+  // Receipts routed to A's mailbox each month. The 15% is a demo input, not a measured figure.
+  const receive = async (revenue: bigint) =>
+    send(acc.startupA, await invoke(mailbox.id, "receive", [sv.addr(acc.startupA.publicKey()), sv.i128(revenue * 15n / 100n)]), `mailbox receives ${fmt(revenue * 15n / 100n)} of receipts`);
   const REPAY_W = [-8, -7, -12, 6, 12, 12, 12];
   const repayHead = () => { table(REPAY_W, ["period", "startup", "proof", "cpu", "paid", "senior nav", "junior nav"], true); };
   const signed = (x: bigint) => (x >= 0n ? "+" : "-") + fmt(x < 0n ? -x : x);
@@ -174,7 +211,8 @@ async function main() {
     const art = prove(inp, `${who}${period}`);
     const proveSecs = ((Date.now() - t) / 1000).toFixed(1);
     const before = await nav();
-    const r = await send(kp, await repayOp(fid, period, inp.amountDue, art.proof), `repay ${who} ${period} (ZK verified on-chain)`);
+    if (who === "A") await receive(revenue);
+    const r = await send(kp, await repayOp(fid, period, inp.amountDue, art.proof), `repay ${who} ${period}${who === "A" ? " via mailbox" : ""} (ZK verified on-chain)`);
     const after = await nav();
     repayRow(who, period, `${(art.proof.length / 1024).toFixed(1)} KB ${proveSecs}s`, r.cpuInsns ? (r.cpuInsns / 1e6).toFixed(0) + "M" : "n/a", fmt(inp.amountDue), after.senior - before.senior, after.junior - before.junior);
     return art;
@@ -183,6 +221,7 @@ async function main() {
   // ------------------------------------------------------------------ 5. months
   step("06", "Month 1: both startups prove revenue and repay");
   note("Each row is one ZK proof verified on-chain. Revenue stays private; amount due is public.");
+  note("Startup A repays through its mailbox: the pool is paid first, the rest goes to the anchor.");
   repayHead();
   await repay("A", facA, acc.startupA, 202601, usd(100_000)); // due 8,000
   await repay("B", facB, acc.startupB, 202601, usd(60_000)); //  due 6,000
@@ -220,7 +259,8 @@ async function main() {
   step("", "Month 3: Startup A repays the remainder, facility closes");
   repayHead();
   const before3 = await nav();
-  const r3 = await send(acc.startupA, await repayOp(facA, 202603, inp3.amountDue, a3.proof), "repay A 202603 (ZK verified, closes facility)");
+  await receive(usd(140_000));
+  const r3 = await send(acc.startupA, await repayOp(facA, 202603, inp3.amountDue, a3.proof), "repay A 202603 via mailbox (ZK verified, closes facility)");
   const fA = await view<{ status: number; repaid: bigint }>(acc.admin, facility.id, "get_facility", [sv.u32(facA)]);
   const after3 = await nav();
   repayRow("A", 202603, `${(a3.proof.length / 1024).toFixed(1)} KB`, r3.cpuInsns ? (r3.cpuInsns / 1e6).toFixed(0) + "M" : "n/a", fmt(fA.repaid - usd(17_600)), after3.senior - before3.senior, after3.junior - before3.junior);
@@ -254,12 +294,13 @@ async function main() {
   const gotJ = (await import("@stellar/stellar-sdk")).scValToNative(outJ.returnValue!) as bigint;
   const pct = (got: bigint, dep: bigint) => { const v = ((Number(got) - Number(dep)) / Number(dep)) * 100; return (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(2) + "%"; };
 
-  step("", "Summary, in tUSDC");
+  step("", `Summary, in ${SYM}`);
   table([-10, 14, 14, 10, -1], ["", "deposited", "redeemed", "return", ""], true);
   table([-10, 14, 14, 10, -1], ["SENIOR", fmt(depS), fmt(gotS), pct(gotS, depS), c.soft("paid first, 5% coupon on its funded share")]);
   table([-10, 14, 14, 10, -1], ["JUNIOR", fmt(depJ), fmt(gotJ), pct(gotJ, depJ), c.soft("first loss, earns the residual")]);
   say();
   kv("startup a", `repaid ${fmt(fA.repaid)} of cap ${fmt(usd(23_000))}, closed`);
+  kv("anchor received", `${fmt(await bal(acc.anchor))} ${c.soft("paid out by Startup A's mailbox (simulated bank payouts)")}`);
   say("  " + c.alert("■ ") + c.soft("STARTUP B".padEnd(16)) + `repaid ${fmt(usd(6_000))}, then defaulted. Loss ${fmt(loss[0] + loss[1])} (Junior ${fmt(loss[0])}, Senior ${fmt(loss[1])})`);
   say();
   rule();
@@ -269,10 +310,11 @@ async function main() {
 
   const out = {
     network: "testnet", generatedAt: new Date().toISOString(), rpc: RPC_URL, passphrase: PASSPHRASE,
-    token: { code: "tUSDC", issuer: asset.getIssuer(), sac: token, note: "test asset, not issued by Circle" },
+    token: { code: SYM, issuer: asset.getIssuer(), sac: token, note: CIRCLE ? "Circle testnet USDC" : "test asset, not issued by Circle" },
     contracts: {
       revenue_verifier: { id: verifier.id, wasmHash: verifier.wasmHash }, pool: { id: pool.id, wasmHash: pool.wasmHash },
       facility: { id: facility.id, wasmHash: facility.wasmHash }, registry: { id: registry.id, wasmHash: registry.wasmHash },
+      mailbox: { id: mailbox.id, wasmHash: mailbox.wasmHash },
     },
     accounts: Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, v.publicKey()])),
     facilities: { A: facA, B: facB },

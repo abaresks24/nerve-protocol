@@ -44,3 +44,14 @@ pub trait PoolInterface {
     /// Write off the unrecovered principal; returns (junior_loss, senior_loss).
     fn write_off(env: Env, facility_id: u32) -> (i128, i128);
 }
+
+/// The subset of the facility a borrower-side contract (the mailbox) drives.
+#[contractclient(name = "FacilityClient")]
+pub trait FacilityInterface {
+    /// Repay one period with its proof; returns the amount collected (capped at what remains).
+    fn repay(env: Env, facility_id: u32, period: u64, amount_due: u64, proof: Bytes) -> i128;
+    /// What can still be collected before the cap is reached.
+    fn remaining(env: Env, facility_id: u32) -> i128;
+    /// The advance paid out when the facility was opened.
+    fn advance_of(env: Env, facility_id: u32) -> i128;
+}
