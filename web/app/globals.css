@@ -150,3 +150,17 @@ pre { margin: 0 0 var(--s-4); padding: var(--s-4); border: 1px solid rgba(244, 2
 .body h2 { font-size: var(--text-lg); line-height: var(--lh-lg); letter-spacing: -0.01em; }
 .tranche .yield.empty { font-size: 32px; line-height: 60px; }
 
+
+/* Lender app */
+.appgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+@media (max-width: 800px) { .appgrid { grid-template-columns: 1fr; } }
+.mono { font-family: var(--font-mono); }
+.appbtn { height: 44px; padding: 0 var(--s-5); border-radius: 10px; font: 500 var(--text-sm) var(--font-text); background: #fff; color: var(--blue-deep); border: 0; cursor: pointer; }
+.appbtn.ghost { background: transparent; color: #fff; border: 1px solid rgba(244, 246, 250, 0.5); }
+.appbtn:disabled { opacity: .5; cursor: default; }
+.field { display: grid; gap: var(--s-3); margin: var(--s-4) 0; }
+.field label { display: grid; gap: 6px; font-size: var(--text-sm); color: var(--ink-soft); }
+.field input, .field select { height: 44px; border-radius: 10px; border: 1px solid rgba(244, 246, 250, 0.3); background: rgba(255, 255, 255, 0.08); color: #fff; padding: 0 12px; font: 400 var(--text-md) var(--font-text); }
+.field select option { color: #0E1526; }
+.warn { color: var(--brick); }
+.okmsg { color: #fff; }

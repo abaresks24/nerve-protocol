@@ -89,7 +89,7 @@ Other commands: `npm run test:all` (typecheck, TS tests, circuit tests, Rust tes
 
 ## Website
 
-`web/` is a Next.js site in the same brand: home, lenders, startups, proof, status, contracts. It is static and reads the deployed contract IDs from `web/data/deployment.json` (refresh with `npm run sync-data` inside `web/`). There is no wallet and no live app: the site explains the protocol and lists the contracts. Tranche figures stay empty until there is real data.
+`web/` is a Next.js site in the same brand: home, app, lenders, startups, proof, status, contracts. `/app` connects a Freighter wallet on testnet and lets a lender add the tUSDC trustline, deposit into a tranche and withdraw, reading the pool live from the contract. To prepare a presenter wallet: `npm run fund -- G...` (test XLM, then 10,000 tUSDC once the trustline exists). The rest is static and reads the deployed contract IDs from `web/data/deployment.json` (refresh with `npm run sync-data` inside `web/`). There is no wallet and no live app: the site explains the protocol and lists the contracts. Tranche figures stay empty until there is real data.
 
 ```bash
 cd web && npm ci && npm run dev
@@ -126,7 +126,7 @@ Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) 
 - **Underwriter** is an admin account. **Startups and lenders** are friendbot accounts. No identity.
 - **Time.** Facility B uses a 20 s period and 10 s grace so the default happens during the demo. A real period would be about a month.
 
-**Out of scope.** Legal framework (SPV, assignment of receivables, enforcement). KYC and AML. Credit scoring. An audit of any of this code. Mainnet. A wallet-connected app: the website is read-only. Multiple oracles and key rotation. Upgradeability. Pro-rata or queued withdrawals when cash is lent out.
+**Out of scope.** Legal framework (SPV, assignment of receivables, enforcement). KYC and AML. Credit scoring. An audit of any of this code. Mainnet. Borrower actions in the browser: the site's `/app` page covers the lender side only (connect, trustline, deposit, withdraw); opening a facility and repaying with a proof are run by `npm run demo`. Multiple oracles and key rotation. Upgradeability. Pro-rata or queued withdrawals when cash is lent out.
 
 ## Security notes
 

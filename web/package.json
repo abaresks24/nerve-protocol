@@ -10,6 +10,8 @@
     "sync-data": "node -e \"const d=require('../deployments/testnet.json');require('fs').writeFileSync('data/deployment.json',JSON.stringify({generatedAt:d.generatedAt,network:d.network,contracts:Object.fromEntries(Object.entries(d.contracts).map(([k,v])=>[k,{id:v.id}])),token:d.token,result:d.result,transactions:d.transactions.map(t=>({label:t.label,hash:t.hash}))},null,2))\""
   },
   "dependencies": {
+    "@stellar/freighter-api": "^6.0.2",
+    "@stellar/stellar-sdk": "^17.5.0",
     "next": "^15.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
