@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-29T16:44:58.069Z",
+  "generatedAt": "2026-12-31T10:42:33.950Z",
   "network": "testnet",
   "contracts": {
     "revenue_verifier": {
-      "id": "CBYN3FVHF3L6K3YH5P3K5LCB3WAKNLOH2XUBPFER7I3FDYU7ZETFQE3S"
+      "id": "CATRJMENMGPKOL3IUX3S56Q5HQ3YYXJV45JMCIZP4UGLNI72ILNZUDZX"
     },
     "pool": {
-      "id": "CCAO3Z7OA6CKUVSVINHOPCAWTCTQCTL357AEXGPAYIEAFBSQ3K3A37ZG"
+      "id": "CCNTXT235USTL2VTCEVKXHJ65J6YTQ7OTYQRHX4RV6QPZKSMU5MESSNA"
     },
     "facility": {
-      "id": "CCZCVA7WM7MEIJ3OFMOFMQWN3HVWZ6UO2ETJOSUAEG2NNP55LU5HD5S3"
+      "id": "CCT25L36M5Q4XSGVBXOLWULJV37EAT7IGINHBRIN5F7VW6GKG6FFU75O"
     },
     "registry": {
-      "id": "CCQ7PD4IUZDXTNSUXOEAKRUEDUU7I3OGRDLR7NOCSFTFTM2XSK6UHU7H"
+      "id": "CAWDKD3YTUDIWSOHKC4X5R4CPBMBX4KU7FVE6JYUHSXHTQ5TIA6PQN6O"
     },
     "mailbox": {
-      "id": "CA7SG7DP3DHZJAPBU76B3JNABT63A3JJHQDVUTOXBBE46QDTWOH2GD6M"
+      "id": "CBCBAVFRRCWWZTWTGYB6C3ODFBPDJHNDMNPHFD2ECNMGT6YCMO67FRMY"
     }
   },
   "token": {
@@ -23,5 +23,157 @@
     "issuer": "GAKCB6X6TWC5ERYAEURLAALWQ3JK5SSYMDRCJMBLDLVNLVB2N6WDVSXJ",
     "sac": "CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT",
     "note": "test asset, not issued by Circle"
-  }
+  },
+  "result": {
+    "seniorDeposited": "700000000000",
+    "seniorRedeemed": "707000000000",
+    "juniorDeposited": "300000000000",
+    "juniorRedeemed": "183000000000",
+    "loss": [
+      "140000000000",
+      "0"
+    ]
+  },
+  "transactions": [
+    {
+      "label": "issue tUSDC to GA5NYW…",
+      "hash": "5f6510eb11f2f7712ea6641b130b6d7b5eba400add49558d631de76bca132dc8"
+    },
+    {
+      "label": "issue tUSDC to GAJ6RZ…",
+      "hash": "f50143b1dabe55b5671e1aae62e7773d2f6f72b11873227293ed2ae5fc0f2cc6"
+    },
+    {
+      "label": "upload revenue_verifier wasm",
+      "hash": "c1f473b354cf00121c1ba982ff7bec34da657ef2b6069378e2b351edfbc54cc4"
+    },
+    {
+      "label": "deploy revenue_verifier",
+      "hash": "df83b7508423f7004fc5d89b46abe4ecacd8b01adcfcd1415eeba1d3a578aa71"
+    },
+    {
+      "label": "upload pool wasm",
+      "hash": "d285bf085ad0f08724458e69a62dd0c6abd3a0dd83c03211c23f86c2268ee116"
+    },
+    {
+      "label": "deploy pool",
+      "hash": "16df65cfc2f796972e981f0eb09c94a1653be1ebbc3bd5f378d4bd3ad91b24d5"
+    },
+    {
+      "label": "upload facility wasm",
+      "hash": "f6613fb55582bd88c1f699f1df740d29e3ed17a4f99bb69d037ae041db46e35c"
+    },
+    {
+      "label": "deploy facility",
+      "hash": "bdebce376b349dda504244e4a0968d042f14b5679c93ca61a35db0e326270217"
+    },
+    {
+      "label": "upload registry wasm",
+      "hash": "5f259a09bf37296293e31d6b1f156064f39c1f2be677b28c100a0ebd72b99fff"
+    },
+    {
+      "label": "deploy registry",
+      "hash": "9dae33f4fcacdcb5ac851537a38acdbf0f1a5fd58d18645b3102f2622fc7c592"
+    },
+    {
+      "label": "upload mailbox (Startup A) wasm",
+      "hash": "de7e81d35ee292ac1021ea5769c314912bf5ce530c9925249fa791ce46c48d46"
+    },
+    {
+      "label": "deploy mailbox (Startup A)",
+      "hash": "ee982a2783aaa6df3c0e12c6104343d06c7bc5b1051295b25781b35b5a963492"
+    },
+    {
+      "label": "pool.set_facility",
+      "hash": "ec5e9396931de4cc18b25070a159490887fb39764afb2a9aa3a3b6e652246425"
+    },
+    {
+      "label": "verifier.set_facility",
+      "hash": "b986749b8d07ec16097822555cfa4321c50a8661ef0bce7b954e550a1e10f3f1"
+    },
+    {
+      "label": "Senior deposit 70,000.00",
+      "hash": "c8809a5ace2abf1aa991848b20734fd26830f521cb55a9210b3bda423cc17ed7"
+    },
+    {
+      "label": "Junior deposit 30,000.00",
+      "hash": "d741b1adbfd2651405320772ea94f72a0e1ee0f1810db88e3dcdc1c650a36f1e"
+    },
+    {
+      "label": "registry.set_auditor",
+      "hash": "5362edb1d33b2ef6249bd0f5416b7bde0a12d4eb2072e3263fadab3ae98e9a50"
+    },
+    {
+      "label": "registry: agreement hash (Startup A)",
+      "hash": "dd42ddc62bb9ec6f5278793ed639123c825fb271dffd89bbce6cb0218e95be59"
+    },
+    {
+      "label": "registry: revenue report hash (Startup A)",
+      "hash": "026d23cf366b654f8c6f1932da6560e35bc4a411752a41d72fe249180bddc594"
+    },
+    {
+      "label": "registry: auditor validates the agreement",
+      "hash": "ff5b8e63b6de6613b31bf208c56927bac62b0e5cf57108bc68ea0f6190975ef5"
+    },
+    {
+      "label": "registry: figure published with Startup A's consent",
+      "hash": "c2dcb8f107c59c56f38f195f24ae30d581bed520c14ec01d40bcdf00056d5fec"
+    },
+    {
+      "label": "open facility A (healthy SaaS)",
+      "hash": "9521919701d7026230174f8600ba8a04b4c6311fdf30c4f59a4a5fde63b83e8e"
+    },
+    {
+      "label": "open facility B (will default)",
+      "hash": "c9dbe8d602b41eaf5250a208e5c78017f1c1b7dcab265e76c6b612f2cf95dded"
+    },
+    {
+      "label": "mailbox.bind (Startup A)",
+      "hash": "11fabecee5da66993e38ec9e9a760bcd6fc176b38672d6095295e98ba8386060"
+    },
+    {
+      "label": "mailbox pays the advance out to the anchor",
+      "hash": "9bd6c9461372d7b57fb4156a443444c2fbc572f0aed40e9c59b20d91180b9bd4"
+    },
+    {
+      "label": "mailbox receives 15,000.00 of receipts",
+      "hash": "59ee1d949cacfa8a7a7aab8f4a44bdaf90c83c93197fef5f68f5a176c804de29"
+    },
+    {
+      "label": "repay A 202601 via mailbox (ZK verified on-chain)",
+      "hash": "946eba1565c1bc8e2315590d6881181c01efe444c941d172f9c7462631b0f3e5"
+    },
+    {
+      "label": "repay B 202601 (ZK verified on-chain)",
+      "hash": "65f5244dcb6ea8562e1fc1edafeb65096e2e772cd10d71df1f5205509fd2a41c"
+    },
+    {
+      "label": "mailbox receives 18,000.00 of receipts",
+      "hash": "cc212081d008127561bd3d2cbde7f0a9c296664ad28dbc4505188f3ff946bbae"
+    },
+    {
+      "label": "repay A 202602 via mailbox (ZK verified on-chain)",
+      "hash": "1474d1738b1c8f356da6d296b4fa38be511825a19e6b532b4ce8d84b64df4314"
+    },
+    {
+      "label": "mailbox receives 21,000.00 of receipts",
+      "hash": "d931f1921d8de3a6176ee0340c8de8211f4d1c29a9c9036208add8de1aeba887"
+    },
+    {
+      "label": "repay A 202603 via mailbox (ZK verified, closes facility)",
+      "hash": "378f70ab3e9038ae5dfb0f6e8ce5fb438b4d52cfaedc9d0417395cea7f95487f"
+    },
+    {
+      "label": "declare default B (write-down)",
+      "hash": "f881ef1ad3e0390adb7c93d21491d431290d9f0f2f94decd210c530758d959e4"
+    },
+    {
+      "label": "Senior withdraws all",
+      "hash": "46597b1c94fd2b6a36fcf1428d18f6fa6924e431620a98a77860214dd8e50ba1"
+    },
+    {
+      "label": "Junior withdraws all",
+      "hash": "467d2ce5a9f9d1cda1d28e88dd6464a9a39b7f613ac82f0c998d750dcd55a19b"
+    }
+  ]
 }

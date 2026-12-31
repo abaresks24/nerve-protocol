@@ -89,6 +89,8 @@ Other commands: `npm run test:all` (typecheck, TS tests, circuit tests, Rust tes
 
 ## Website
 
+The `/demo` page replays a recorded testnet run step by step, with a link to every transaction. It is a recording, not a live execution in the browser.
+
 `web/` is a Next.js site in the same brand: home, lenders, startups, proof, status, contracts. It is static and reads the deployed contract IDs from `web/data/deployment.json` (refresh with `npm run sync-data` inside `web/`). There is no wallet and no live app: the site explains the protocol and lists the contracts. Tranche figures stay empty until there is real data.
 
 ```bash
@@ -97,15 +99,15 @@ cd web && npm ci && npm run dev
 
 ## Contracts on testnet
 
-Deployment, 2026-12-29. Each `npm run demo` deploys a fresh set and overwrites `deployments/testnet.json`. The IDs below are the committed deployment.
+Deployment, 2026-12-31. Each `npm run demo` deploys a fresh set and overwrites `deployments/testnet.json`. The IDs below are the committed deployment.
 
 | Contract | ID | |
 |---|---|---|
-| revenue_verifier | `CBYN3FVHF3L6K3YH5P3K5LCB3WAKNLOH2XUBPFER7I3FDYU7ZETFQE3S` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBYN3FVHF3L6K3YH5P3K5LCB3WAKNLOH2XUBPFER7I3FDYU7ZETFQE3S) |
-| pool | `CCAO3Z7OA6CKUVSVINHOPCAWTCTQCTL357AEXGPAYIEAFBSQ3K3A37ZG` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CCAO3Z7OA6CKUVSVINHOPCAWTCTQCTL357AEXGPAYIEAFBSQ3K3A37ZG) |
-| facility | `CCZCVA7WM7MEIJ3OFMOFMQWN3HVWZ6UO2ETJOSUAEG2NNP55LU5HD5S3` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CCZCVA7WM7MEIJ3OFMOFMQWN3HVWZ6UO2ETJOSUAEG2NNP55LU5HD5S3) |
-| registry | `CCQ7PD4IUZDXTNSUXOEAKRUEDUU7I3OGRDLR7NOCSFTFTM2XSK6UHU7H` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CCQ7PD4IUZDXTNSUXOEAKRUEDUU7I3OGRDLR7NOCSFTFTM2XSK6UHU7H) |
-| mailbox (Startup A) | `CA7SG7DP3DHZJAPBU76B3JNABT63A3JJHQDVUTOXBBE46QDTWOH2GD6M` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CA7SG7DP3DHZJAPBU76B3JNABT63A3JJHQDVUTOXBBE46QDTWOH2GD6M) |
+| revenue_verifier | `CATRJMENMGPKOL3IUX3S56Q5HQ3YYXJV45JMCIZP4UGLNI72ILNZUDZX` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CATRJMENMGPKOL3IUX3S56Q5HQ3YYXJV45JMCIZP4UGLNI72ILNZUDZX) |
+| pool | `CCNTXT235USTL2VTCEVKXHJ65J6YTQ7OTYQRHX4RV6QPZKSMU5MESSNA` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CCNTXT235USTL2VTCEVKXHJ65J6YTQ7OTYQRHX4RV6QPZKSMU5MESSNA) |
+| facility | `CCT25L36M5Q4XSGVBXOLWULJV37EAT7IGINHBRIN5F7VW6GKG6FFU75O` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CCT25L36M5Q4XSGVBXOLWULJV37EAT7IGINHBRIN5F7VW6GKG6FFU75O) |
+| registry | `CAWDKD3YTUDIWSOHKC4X5R4CPBMBX4KU7FVE6JYUHSXHTQ5TIA6PQN6O` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CAWDKD3YTUDIWSOHKC4X5R4CPBMBX4KU7FVE6JYUHSXHTQ5TIA6PQN6O) |
+| mailbox (Startup A) | `CBCBAVFRRCWWZTWTGYB6C3ODFBPDJHNDMNPHFD2ECNMGT6YCMO67FRMY` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CBCBAVFRRCWWZTWTGYB6C3ODFBPDJHNDMNPHFD2ECNMGT6YCMO67FRMY) |
 | tUSDC (SAC, issuer `GAKCB6X6…VSXJ`) | `CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT` | [\[View on explorer\]](https://stellar.expert/explorer/testnet/contract/CDGVPDVLCNCSAJR5374JMIRJ4H6AQNB6LRHZHV2JO7XZTJADLIMB3NXT) |
 
 Measured: one repayment (UltraHonk ZK verification, waterfall, token transfers) simulates at about 119 M CPU instructions on Protocol 30. The 8,768-byte proof fits in one transaction. In the Rust test environment, verification alone costs about 78 M.
