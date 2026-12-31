@@ -48,7 +48,7 @@ export function Action({ href, children, external, variant = "link" }: { href: s
     : <Link className={cls} href={href}>{children}</Link>;
 }
 
-const NAV = [["/demo", "Demo"], ["/lenders", "Earn"], ["/startups", "Borrow"], ["/proof", "Proof"], ["/status", "Status"], ["/contracts", "Contracts"]] as const;
+const NAV = [["/lenders", "Earn"], ["/startups", "Borrow"], ["/proof", "Proof"], ["/status", "Status"], ["/contracts", "Contracts"]] as const;
 
 export function Header() {
   return (

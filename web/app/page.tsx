@@ -20,8 +20,7 @@ export default function Home() {
           <h1>Capital is the nerve of war.</h1>
           <p className="lead">Revenue-based financing for fintechs worldwide. Lend in USD, earn from real revenue, repaid pro rata.</p>
           <div className="actions">
-            <Action href="/demo" variant="primary">Watch the demo</Action>
-            <Action href="/lenders" variant="secondary">Earn</Action>
+            <Action href="/lenders" variant="primary">Earn</Action>
             <Action href="/startups" variant="secondary">Borrow</Action>
           </div>
         </div>

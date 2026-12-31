@@ -89,8 +89,6 @@ Other commands: `npm run test:all` (typecheck, TS tests, circuit tests, Rust tes
 
 ## Website
 
-The `/demo` page replays a recorded testnet run step by step, with a link to every transaction. It is a recording, not a live execution in the browser.
-
 `web/` is a Next.js site in the same brand: home, lenders, startups, proof, status, contracts. It is static and reads the deployed contract IDs from `web/data/deployment.json` (refresh with `npm run sync-data` inside `web/`). There is no wallet and no live app: the site explains the protocol and lists the contracts. Tranche figures stay empty until there is real data.
 
 ```bash

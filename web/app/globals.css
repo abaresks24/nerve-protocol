@@ -150,19 +150,3 @@ pre { margin: 0 0 var(--s-4); padding: var(--s-4); border: 1px solid rgba(244, 2
 .body h2 { font-size: var(--text-lg); line-height: var(--lh-lg); letter-spacing: -0.01em; }
 .tranche .yield.empty { font-size: 32px; line-height: 60px; }
 
-/* Demo replay */
-.replay-bar { display: flex; align-items: center; gap: 16px; margin: 20px 0; }
-.replay { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-.replay-step { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(244, 246, 250, 0.2); border-radius: 16px; padding: 22px; animation: rise .4s ease both; }
-.replay-head { display: flex; align-items: baseline; gap: 12px; }
-.replay-head h3 { margin: 0; font-size: 1.15rem; }
-.replay-step p { margin: 10px 0 14px; }
-.txlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .9rem; }
-.txlist li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(244, 246, 250, 0.16); padding-top: 6px; }
-.txlist a { white-space: nowrap; }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (max-width: 640px) { .txlist li { flex-direction: column; gap: 2px; } }
-
-.replay-bar button { height: 44px; padding: 0 var(--s-5); border-radius: 10px; font: 500 var(--text-sm) var(--font-text); background: #fff; color: var(--blue-deep); border: 0; cursor: pointer; }
-.replay-bar button:disabled { opacity: .6; cursor: default; }
-.replay-head .k { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--blue-light); }
