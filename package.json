@@ -10,6 +10,7 @@
     "circuit:test": "tsx scripts/circuit-test.ts",
     "prove": "tsx scripts/prove-cli.ts",
     "demo": "tsx demo/run.ts",
+    "confidential": "tsx scripts/confidential.ts",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "build:contracts": "bash scripts/build-contracts.sh",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
+    "stellar-confidential-token-sdk": "git+https://github.com/brozorec/stellar-confidential-token-sdk.git#341a5b90fb4eb19d676b14c9f7731d351b0a22fd",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vitest": "^3.2.4"

@@ -38,6 +38,14 @@ export default function Status() {
         </ul>
       </Section>
 
+      <Section label="Confidential amounts">
+        <ul>
+          <li>An optional script wraps tUSDC in OpenZeppelin&apos;s confidential token and runs a private transfer between two lenders on testnet.</li>
+          <li>That token is a developer preview. Its verifier accepts only non-zero-knowledge proofs today, so amounts are not guaranteed to stay hidden.</li>
+          <li>It is not connected to the pool or the facilities: the waterfall computes on plain amounts.</li>
+        </ul>
+      </Section>
+
       <Section label="Mocked">
         <ul>
           <li><strong>Revenue oracle.</strong> A local script holds a secp256k1 key and signs whatever revenue it is given. No Stripe, no bank, no accounting integration.</li>
