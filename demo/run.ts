@@ -81,6 +81,7 @@ async function main() {
     if (need > 0n && have < need) await classic(acc.issuer, Operation.payment({ destination: h.publicKey(), asset, amount: (Number(need - have) / 1e7).toFixed(7) }), `issue ${SYM} to ${h.publicKey().slice(0, 6)}…`);
   }
 
+  const anchorStart = await bal(acc.anchor); // the anchor account persists across runs, so report the change
   // ------------------------------------------------------------------ 2. deploy
   step("02", "Deploy contracts");
   const oracleFile = join(ROOT, "keys", "oracle.json");
@@ -300,7 +301,7 @@ async function main() {
   table([-10, 14, 14, 10, -1], ["JUNIOR", fmt(depJ), fmt(gotJ), pct(gotJ, depJ), c.soft("first loss, earns the residual")]);
   say();
   kv("startup a", `repaid ${fmt(fA.repaid)} of cap ${fmt(usd(23_000))}, closed`);
-  kv("anchor received", `${fmt(await bal(acc.anchor))} ${c.soft("paid out by Startup A's mailbox (simulated bank payouts)")}`);
+  kv("anchor received", `${fmt((await bal(acc.anchor)) - anchorStart)} ${c.soft("paid out by Startup A's mailbox (simulated bank payouts)")}`);
   say("  " + c.alert("■ ") + c.soft("STARTUP B".padEnd(16)) + `repaid ${fmt(usd(6_000))}, then defaulted. Loss ${fmt(loss[0] + loss[1])} (Junior ${fmt(loss[0])}, Senior ${fmt(loss[1])})`);
   say();
   rule();

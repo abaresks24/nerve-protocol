@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "generatedAt": "2026-12-29T16:44:58.069Z",
+  "generatedAt": "2026-12-31T10:42:33.950Z",
   "rpc": "https://soroban-testnet.stellar.org",
   "passphrase": "Test SDF Network ; September 2015",
   "token": {
@@ -11,23 +11,23 @@
   },
   "contracts": {
     "revenue_verifier": {
-      "id": "CBYN3FVHF3L6K3YH5P3K5LCB3WAKNLOH2XUBPFER7I3FDYU7ZETFQE3S",
+      "id": "CATRJMENMGPKOL3IUX3S56Q5HQ3YYXJV45JMCIZP4UGLNI72ILNZUDZX",
       "wasmHash": "8a41c93fef51cb9dea0ad74e47d0e0002edc57c3ce29f33bb807a674aff3e399"
     },
     "pool": {
-      "id": "CCAO3Z7OA6CKUVSVINHOPCAWTCTQCTL357AEXGPAYIEAFBSQ3K3A37ZG",
+      "id": "CCNTXT235USTL2VTCEVKXHJ65J6YTQ7OTYQRHX4RV6QPZKSMU5MESSNA",
       "wasmHash": "a253ed563883a48cbd8fd034f2653d468848fc0b7ceeefae98cc4699b6e4dd95"
     },
     "facility": {
-      "id": "CCZCVA7WM7MEIJ3OFMOFMQWN3HVWZ6UO2ETJOSUAEG2NNP55LU5HD5S3",
+      "id": "CCT25L36M5Q4XSGVBXOLWULJV37EAT7IGINHBRIN5F7VW6GKG6FFU75O",
       "wasmHash": "56947351501e0a9d9feba7906a3ebec84541401c9f21290d66d0aee0c4b286e8"
     },
     "registry": {
-      "id": "CCQ7PD4IUZDXTNSUXOEAKRUEDUU7I3OGRDLR7NOCSFTFTM2XSK6UHU7H",
+      "id": "CAWDKD3YTUDIWSOHKC4X5R4CPBMBX4KU7FVE6JYUHSXHTQ5TIA6PQN6O",
       "wasmHash": "b28e355051acaef4ff7d6b64bfde630323616df9276e02340708dfb92b94c41e"
     },
     "mailbox": {
-      "id": "CA7SG7DP3DHZJAPBU76B3JNABT63A3JJHQDVUTOXBBE46QDTWOH2GD6M",
+      "id": "CBCBAVFRRCWWZTWTGYB6C3ODFBPDJHNDMNPHFD2ECNMGT6YCMO67FRMY",
       "wasmHash": "8582ccd510a3dde200b1f702dc017c068624a1e22e9d97e8682b5bb1c94d48b8"
     }
   },
@@ -57,184 +57,179 @@
   },
   "transactions": [
     {
-      "label": "trustline tUSDC (GDYPGF…)",
-      "hash": "4c110aff665a1a4a089a1830b87ca337925ccf58cd12161719f565ddcf546500",
-      "url": "https://stellar.expert/explorer/testnet/tx/4c110aff665a1a4a089a1830b87ca337925ccf58cd12161719f565ddcf546500"
-    },
-    {
       "label": "issue tUSDC to GA5NYW…",
-      "hash": "ebebf6ed8d59f2de9f02327d55388a25e8e9ba10a52f32dbbd62fe9e77082d0e",
-      "url": "https://stellar.expert/explorer/testnet/tx/ebebf6ed8d59f2de9f02327d55388a25e8e9ba10a52f32dbbd62fe9e77082d0e"
+      "hash": "5f6510eb11f2f7712ea6641b130b6d7b5eba400add49558d631de76bca132dc8",
+      "url": "https://stellar.expert/explorer/testnet/tx/5f6510eb11f2f7712ea6641b130b6d7b5eba400add49558d631de76bca132dc8"
     },
     {
       "label": "issue tUSDC to GAJ6RZ…",
-      "hash": "43024833c7b92c830e324876cfddc759e911c3a2ed0f36b86c592758835ae466",
-      "url": "https://stellar.expert/explorer/testnet/tx/43024833c7b92c830e324876cfddc759e911c3a2ed0f36b86c592758835ae466"
+      "hash": "f50143b1dabe55b5671e1aae62e7773d2f6f72b11873227293ed2ae5fc0f2cc6",
+      "url": "https://stellar.expert/explorer/testnet/tx/f50143b1dabe55b5671e1aae62e7773d2f6f72b11873227293ed2ae5fc0f2cc6"
     },
     {
       "label": "upload revenue_verifier wasm",
-      "hash": "43b3164d2de804026916af747bbac83b3ec4a9cbcc4a1c3de1731d7c3170adb4",
-      "url": "https://stellar.expert/explorer/testnet/tx/43b3164d2de804026916af747bbac83b3ec4a9cbcc4a1c3de1731d7c3170adb4"
+      "hash": "c1f473b354cf00121c1ba982ff7bec34da657ef2b6069378e2b351edfbc54cc4",
+      "url": "https://stellar.expert/explorer/testnet/tx/c1f473b354cf00121c1ba982ff7bec34da657ef2b6069378e2b351edfbc54cc4"
     },
     {
       "label": "deploy revenue_verifier",
-      "hash": "93c93430c6fad46efa1499aaabed0bc9b77fb325b950535c5fafa782623c181c",
-      "url": "https://stellar.expert/explorer/testnet/tx/93c93430c6fad46efa1499aaabed0bc9b77fb325b950535c5fafa782623c181c"
+      "hash": "df83b7508423f7004fc5d89b46abe4ecacd8b01adcfcd1415eeba1d3a578aa71",
+      "url": "https://stellar.expert/explorer/testnet/tx/df83b7508423f7004fc5d89b46abe4ecacd8b01adcfcd1415eeba1d3a578aa71"
     },
     {
       "label": "upload pool wasm",
-      "hash": "770e01cae4f8889cab04bb23d7e1d5d693d4d70e9bb63f952b6dd2b153e29720",
-      "url": "https://stellar.expert/explorer/testnet/tx/770e01cae4f8889cab04bb23d7e1d5d693d4d70e9bb63f952b6dd2b153e29720"
+      "hash": "d285bf085ad0f08724458e69a62dd0c6abd3a0dd83c03211c23f86c2268ee116",
+      "url": "https://stellar.expert/explorer/testnet/tx/d285bf085ad0f08724458e69a62dd0c6abd3a0dd83c03211c23f86c2268ee116"
     },
     {
       "label": "deploy pool",
-      "hash": "a1066004d9a38ab6f4e194b65fefd5dfeb1c6a83cff6cf83150c45152ccf659e",
-      "url": "https://stellar.expert/explorer/testnet/tx/a1066004d9a38ab6f4e194b65fefd5dfeb1c6a83cff6cf83150c45152ccf659e"
+      "hash": "16df65cfc2f796972e981f0eb09c94a1653be1ebbc3bd5f378d4bd3ad91b24d5",
+      "url": "https://stellar.expert/explorer/testnet/tx/16df65cfc2f796972e981f0eb09c94a1653be1ebbc3bd5f378d4bd3ad91b24d5"
     },
     {
       "label": "upload facility wasm",
-      "hash": "3e32cabfa5e457f38277e25616e84b551e10ba417bd9110832f11621050e8784",
-      "url": "https://stellar.expert/explorer/testnet/tx/3e32cabfa5e457f38277e25616e84b551e10ba417bd9110832f11621050e8784"
+      "hash": "f6613fb55582bd88c1f699f1df740d29e3ed17a4f99bb69d037ae041db46e35c",
+      "url": "https://stellar.expert/explorer/testnet/tx/f6613fb55582bd88c1f699f1df740d29e3ed17a4f99bb69d037ae041db46e35c"
     },
     {
       "label": "deploy facility",
-      "hash": "c81c7d41b8f0e6ff82b7b11975fa3046ead760bc148336d28b751a3e02537518",
-      "url": "https://stellar.expert/explorer/testnet/tx/c81c7d41b8f0e6ff82b7b11975fa3046ead760bc148336d28b751a3e02537518"
+      "hash": "bdebce376b349dda504244e4a0968d042f14b5679c93ca61a35db0e326270217",
+      "url": "https://stellar.expert/explorer/testnet/tx/bdebce376b349dda504244e4a0968d042f14b5679c93ca61a35db0e326270217"
     },
     {
       "label": "upload registry wasm",
-      "hash": "d7962880a4fed3d564b72a53793aaaf9d6bc0d3600f9337a808d7a1cebce7112",
-      "url": "https://stellar.expert/explorer/testnet/tx/d7962880a4fed3d564b72a53793aaaf9d6bc0d3600f9337a808d7a1cebce7112"
+      "hash": "5f259a09bf37296293e31d6b1f156064f39c1f2be677b28c100a0ebd72b99fff",
+      "url": "https://stellar.expert/explorer/testnet/tx/5f259a09bf37296293e31d6b1f156064f39c1f2be677b28c100a0ebd72b99fff"
     },
     {
       "label": "deploy registry",
-      "hash": "9e59ec11ac2f80636d92d16eadaab3457dc0c0ef349f82898f349273c511db7a",
-      "url": "https://stellar.expert/explorer/testnet/tx/9e59ec11ac2f80636d92d16eadaab3457dc0c0ef349f82898f349273c511db7a"
+      "hash": "9dae33f4fcacdcb5ac851537a38acdbf0f1a5fd58d18645b3102f2622fc7c592",
+      "url": "https://stellar.expert/explorer/testnet/tx/9dae33f4fcacdcb5ac851537a38acdbf0f1a5fd58d18645b3102f2622fc7c592"
     },
     {
       "label": "upload mailbox (Startup A) wasm",
-      "hash": "4dbf3e6b204e09a6e865ed2c4342576060c8152a3d7c1dd9722bbe5c780d0d85",
-      "url": "https://stellar.expert/explorer/testnet/tx/4dbf3e6b204e09a6e865ed2c4342576060c8152a3d7c1dd9722bbe5c780d0d85"
+      "hash": "de7e81d35ee292ac1021ea5769c314912bf5ce530c9925249fa791ce46c48d46",
+      "url": "https://stellar.expert/explorer/testnet/tx/de7e81d35ee292ac1021ea5769c314912bf5ce530c9925249fa791ce46c48d46"
     },
     {
       "label": "deploy mailbox (Startup A)",
-      "hash": "8c45089aeeb485ef4a924d30f6b7d9ef626a291d3e46825f1e31be673fcbeaf5",
-      "url": "https://stellar.expert/explorer/testnet/tx/8c45089aeeb485ef4a924d30f6b7d9ef626a291d3e46825f1e31be673fcbeaf5"
+      "hash": "ee982a2783aaa6df3c0e12c6104343d06c7bc5b1051295b25781b35b5a963492",
+      "url": "https://stellar.expert/explorer/testnet/tx/ee982a2783aaa6df3c0e12c6104343d06c7bc5b1051295b25781b35b5a963492"
     },
     {
       "label": "pool.set_facility",
-      "hash": "0df197fec833cb1d8733f3e6c78138baaccff160d177a3dca90e02a60fa80a52",
-      "url": "https://stellar.expert/explorer/testnet/tx/0df197fec833cb1d8733f3e6c78138baaccff160d177a3dca90e02a60fa80a52"
+      "hash": "ec5e9396931de4cc18b25070a159490887fb39764afb2a9aa3a3b6e652246425",
+      "url": "https://stellar.expert/explorer/testnet/tx/ec5e9396931de4cc18b25070a159490887fb39764afb2a9aa3a3b6e652246425"
     },
     {
       "label": "verifier.set_facility",
-      "hash": "b8b17f90a6f3aebaf3966fdb73230b58166f75f64d6993af3813428a626ccb6e",
-      "url": "https://stellar.expert/explorer/testnet/tx/b8b17f90a6f3aebaf3966fdb73230b58166f75f64d6993af3813428a626ccb6e"
+      "hash": "b986749b8d07ec16097822555cfa4321c50a8661ef0bce7b954e550a1e10f3f1",
+      "url": "https://stellar.expert/explorer/testnet/tx/b986749b8d07ec16097822555cfa4321c50a8661ef0bce7b954e550a1e10f3f1"
     },
     {
-      "label": "Senior deposit 70,000",
-      "hash": "b5ff36d01f0ae7428161225f26ad9fbf890fcbe80e369da9faacf2088d7d00ae",
-      "url": "https://stellar.expert/explorer/testnet/tx/b5ff36d01f0ae7428161225f26ad9fbf890fcbe80e369da9faacf2088d7d00ae"
+      "label": "Senior deposit 70,000.00",
+      "hash": "c8809a5ace2abf1aa991848b20734fd26830f521cb55a9210b3bda423cc17ed7",
+      "url": "https://stellar.expert/explorer/testnet/tx/c8809a5ace2abf1aa991848b20734fd26830f521cb55a9210b3bda423cc17ed7"
     },
     {
-      "label": "Junior deposit 30,000",
-      "hash": "0145421807fbc0ac2a7899e9546c37a567a20978d54fd654dc580ad69be754b7",
-      "url": "https://stellar.expert/explorer/testnet/tx/0145421807fbc0ac2a7899e9546c37a567a20978d54fd654dc580ad69be754b7"
+      "label": "Junior deposit 30,000.00",
+      "hash": "d741b1adbfd2651405320772ea94f72a0e1ee0f1810db88e3dcdc1c650a36f1e",
+      "url": "https://stellar.expert/explorer/testnet/tx/d741b1adbfd2651405320772ea94f72a0e1ee0f1810db88e3dcdc1c650a36f1e"
     },
     {
       "label": "registry.set_auditor",
-      "hash": "c53d5e5c2e611ce0a78323eb0d39df909f68dc0ed8404955112d82b0c35b851a",
-      "url": "https://stellar.expert/explorer/testnet/tx/c53d5e5c2e611ce0a78323eb0d39df909f68dc0ed8404955112d82b0c35b851a"
+      "hash": "5362edb1d33b2ef6249bd0f5416b7bde0a12d4eb2072e3263fadab3ae98e9a50",
+      "url": "https://stellar.expert/explorer/testnet/tx/5362edb1d33b2ef6249bd0f5416b7bde0a12d4eb2072e3263fadab3ae98e9a50"
     },
     {
       "label": "registry: agreement hash (Startup A)",
-      "hash": "8a7cf7f267d5e1d7b0b4d0cae4331e0725cd9aedf8301a14b271ea599f32ca25",
-      "url": "https://stellar.expert/explorer/testnet/tx/8a7cf7f267d5e1d7b0b4d0cae4331e0725cd9aedf8301a14b271ea599f32ca25"
+      "hash": "dd42ddc62bb9ec6f5278793ed639123c825fb271dffd89bbce6cb0218e95be59",
+      "url": "https://stellar.expert/explorer/testnet/tx/dd42ddc62bb9ec6f5278793ed639123c825fb271dffd89bbce6cb0218e95be59"
     },
     {
       "label": "registry: revenue report hash (Startup A)",
-      "hash": "8eccefffc0b1941a7ede5ceae6f5aaa47fb0edd07fb68c6515de146e50fee063",
-      "url": "https://stellar.expert/explorer/testnet/tx/8eccefffc0b1941a7ede5ceae6f5aaa47fb0edd07fb68c6515de146e50fee063"
+      "hash": "026d23cf366b654f8c6f1932da6560e35bc4a411752a41d72fe249180bddc594",
+      "url": "https://stellar.expert/explorer/testnet/tx/026d23cf366b654f8c6f1932da6560e35bc4a411752a41d72fe249180bddc594"
     },
     {
       "label": "registry: auditor validates the agreement",
-      "hash": "fd42c22de1b78ffc0790dba50014a8bc7f6d1ffb5503f286b5b8239fdc86dda0",
-      "url": "https://stellar.expert/explorer/testnet/tx/fd42c22de1b78ffc0790dba50014a8bc7f6d1ffb5503f286b5b8239fdc86dda0"
+      "hash": "ff5b8e63b6de6613b31bf208c56927bac62b0e5cf57108bc68ea0f6190975ef5",
+      "url": "https://stellar.expert/explorer/testnet/tx/ff5b8e63b6de6613b31bf208c56927bac62b0e5cf57108bc68ea0f6190975ef5"
     },
     {
       "label": "registry: figure published with Startup A's consent",
-      "hash": "ccf202964dff023121426f6b0b8b854ebcc1ef2b98ded5242731ce587cea0d92",
-      "url": "https://stellar.expert/explorer/testnet/tx/ccf202964dff023121426f6b0b8b854ebcc1ef2b98ded5242731ce587cea0d92"
+      "hash": "c2dcb8f107c59c56f38f195f24ae30d581bed520c14ec01d40bcdf00056d5fec",
+      "url": "https://stellar.expert/explorer/testnet/tx/c2dcb8f107c59c56f38f195f24ae30d581bed520c14ec01d40bcdf00056d5fec"
     },
     {
       "label": "open facility A (healthy SaaS)",
-      "hash": "37aaa968761511439666f6d8c9a16b69377261d80befd1b078e5951934eaa019",
-      "url": "https://stellar.expert/explorer/testnet/tx/37aaa968761511439666f6d8c9a16b69377261d80befd1b078e5951934eaa019"
+      "hash": "9521919701d7026230174f8600ba8a04b4c6311fdf30c4f59a4a5fde63b83e8e",
+      "url": "https://stellar.expert/explorer/testnet/tx/9521919701d7026230174f8600ba8a04b4c6311fdf30c4f59a4a5fde63b83e8e"
     },
     {
       "label": "open facility B (will default)",
-      "hash": "1deabb69b71ee94f27b5f19a0487603dd9d752f48531b36728fa01d6c80d6d25",
-      "url": "https://stellar.expert/explorer/testnet/tx/1deabb69b71ee94f27b5f19a0487603dd9d752f48531b36728fa01d6c80d6d25"
+      "hash": "c9dbe8d602b41eaf5250a208e5c78017f1c1b7dcab265e76c6b612f2cf95dded",
+      "url": "https://stellar.expert/explorer/testnet/tx/c9dbe8d602b41eaf5250a208e5c78017f1c1b7dcab265e76c6b612f2cf95dded"
     },
     {
       "label": "mailbox.bind (Startup A)",
-      "hash": "b82cdf4d63b3f7a79b6fa1dad7bb8e09855c7858193be3a2c67184c2e7b72bb3",
-      "url": "https://stellar.expert/explorer/testnet/tx/b82cdf4d63b3f7a79b6fa1dad7bb8e09855c7858193be3a2c67184c2e7b72bb3"
+      "hash": "11fabecee5da66993e38ec9e9a760bcd6fc176b38672d6095295e98ba8386060",
+      "url": "https://stellar.expert/explorer/testnet/tx/11fabecee5da66993e38ec9e9a760bcd6fc176b38672d6095295e98ba8386060"
     },
     {
       "label": "mailbox pays the advance out to the anchor",
-      "hash": "6cb5eb167634598643bb87a682b4fc9635afe7bec70d08ef6f7f16393abcc811",
-      "url": "https://stellar.expert/explorer/testnet/tx/6cb5eb167634598643bb87a682b4fc9635afe7bec70d08ef6f7f16393abcc811"
+      "hash": "9bd6c9461372d7b57fb4156a443444c2fbc572f0aed40e9c59b20d91180b9bd4",
+      "url": "https://stellar.expert/explorer/testnet/tx/9bd6c9461372d7b57fb4156a443444c2fbc572f0aed40e9c59b20d91180b9bd4"
     },
     {
       "label": "mailbox receives 15,000.00 of receipts",
-      "hash": "f260e49d1548e366af81211e4bc7a51cfba8fa8d5267427fa795a51ab0117258",
-      "url": "https://stellar.expert/explorer/testnet/tx/f260e49d1548e366af81211e4bc7a51cfba8fa8d5267427fa795a51ab0117258"
+      "hash": "59ee1d949cacfa8a7a7aab8f4a44bdaf90c83c93197fef5f68f5a176c804de29",
+      "url": "https://stellar.expert/explorer/testnet/tx/59ee1d949cacfa8a7a7aab8f4a44bdaf90c83c93197fef5f68f5a176c804de29"
     },
     {
       "label": "repay A 202601 via mailbox (ZK verified on-chain)",
-      "hash": "234b751a3e57ba1a8d08f52a930ed8979f0e462c8feec13086700dcd458fc2df",
-      "url": "https://stellar.expert/explorer/testnet/tx/234b751a3e57ba1a8d08f52a930ed8979f0e462c8feec13086700dcd458fc2df"
+      "hash": "946eba1565c1bc8e2315590d6881181c01efe444c941d172f9c7462631b0f3e5",
+      "url": "https://stellar.expert/explorer/testnet/tx/946eba1565c1bc8e2315590d6881181c01efe444c941d172f9c7462631b0f3e5"
     },
     {
       "label": "repay B 202601 (ZK verified on-chain)",
-      "hash": "822c8362412b3c61b397031c6bebbc0e6786dbb7329ff316f0f1aed86476ba9e",
-      "url": "https://stellar.expert/explorer/testnet/tx/822c8362412b3c61b397031c6bebbc0e6786dbb7329ff316f0f1aed86476ba9e"
+      "hash": "65f5244dcb6ea8562e1fc1edafeb65096e2e772cd10d71df1f5205509fd2a41c",
+      "url": "https://stellar.expert/explorer/testnet/tx/65f5244dcb6ea8562e1fc1edafeb65096e2e772cd10d71df1f5205509fd2a41c"
     },
     {
       "label": "mailbox receives 18,000.00 of receipts",
-      "hash": "8940c4b2801248fac50fb7e988ef6de094caf0fcaffeeebaeceb46b215fa82b6",
-      "url": "https://stellar.expert/explorer/testnet/tx/8940c4b2801248fac50fb7e988ef6de094caf0fcaffeeebaeceb46b215fa82b6"
+      "hash": "cc212081d008127561bd3d2cbde7f0a9c296664ad28dbc4505188f3ff946bbae",
+      "url": "https://stellar.expert/explorer/testnet/tx/cc212081d008127561bd3d2cbde7f0a9c296664ad28dbc4505188f3ff946bbae"
     },
     {
       "label": "repay A 202602 via mailbox (ZK verified on-chain)",
-      "hash": "b8aace2c32934f6b6ab033e330d7f805d1ba734713ac333c171d5d3e11ec7ed9",
-      "url": "https://stellar.expert/explorer/testnet/tx/b8aace2c32934f6b6ab033e330d7f805d1ba734713ac333c171d5d3e11ec7ed9"
+      "hash": "1474d1738b1c8f356da6d296b4fa38be511825a19e6b532b4ce8d84b64df4314",
+      "url": "https://stellar.expert/explorer/testnet/tx/1474d1738b1c8f356da6d296b4fa38be511825a19e6b532b4ce8d84b64df4314"
     },
     {
       "label": "mailbox receives 21,000.00 of receipts",
-      "hash": "405d3fda9f1ba9c81fcf3b6d1fbf208ed10fca14952fa65ba8132a82e492311d",
-      "url": "https://stellar.expert/explorer/testnet/tx/405d3fda9f1ba9c81fcf3b6d1fbf208ed10fca14952fa65ba8132a82e492311d"
+      "hash": "d931f1921d8de3a6176ee0340c8de8211f4d1c29a9c9036208add8de1aeba887",
+      "url": "https://stellar.expert/explorer/testnet/tx/d931f1921d8de3a6176ee0340c8de8211f4d1c29a9c9036208add8de1aeba887"
     },
     {
       "label": "repay A 202603 via mailbox (ZK verified, closes facility)",
-      "hash": "09a4a42cbc6d28caf3b4e0c77763e413e685e2c852061e137a981453903a1486",
-      "url": "https://stellar.expert/explorer/testnet/tx/09a4a42cbc6d28caf3b4e0c77763e413e685e2c852061e137a981453903a1486"
+      "hash": "378f70ab3e9038ae5dfb0f6e8ce5fb438b4d52cfaedc9d0417395cea7f95487f",
+      "url": "https://stellar.expert/explorer/testnet/tx/378f70ab3e9038ae5dfb0f6e8ce5fb438b4d52cfaedc9d0417395cea7f95487f"
     },
     {
       "label": "declare default B (write-down)",
-      "hash": "a7aefe0e08729956d2b65e3ed706bec66dd24ad44235d3ac11e9c29493ba0eea",
-      "url": "https://stellar.expert/explorer/testnet/tx/a7aefe0e08729956d2b65e3ed706bec66dd24ad44235d3ac11e9c29493ba0eea"
+      "hash": "f881ef1ad3e0390adb7c93d21491d431290d9f0f2f94decd210c530758d959e4",
+      "url": "https://stellar.expert/explorer/testnet/tx/f881ef1ad3e0390adb7c93d21491d431290d9f0f2f94decd210c530758d959e4"
     },
     {
       "label": "Senior withdraws all",
-      "hash": "1d1b9a3a25ab7f36f3be1173646577b0f70a379fd4ea7c51e37b22e43813041c",
-      "url": "https://stellar.expert/explorer/testnet/tx/1d1b9a3a25ab7f36f3be1173646577b0f70a379fd4ea7c51e37b22e43813041c"
+      "hash": "46597b1c94fd2b6a36fcf1428d18f6fa6924e431620a98a77860214dd8e50ba1",
+      "url": "https://stellar.expert/explorer/testnet/tx/46597b1c94fd2b6a36fcf1428d18f6fa6924e431620a98a77860214dd8e50ba1"
     },
     {
       "label": "Junior withdraws all",
-      "hash": "73bef36c7570729918b16d73f63721e90294b75437472b088c911afbb8be55fb",
-      "url": "https://stellar.expert/explorer/testnet/tx/73bef36c7570729918b16d73f63721e90294b75437472b088c911afbb8be55fb"
+      "hash": "467d2ce5a9f9d1cda1d28e88dd6464a9a39b7f613ac82f0c998d750dcd55a19b",
+      "url": "https://stellar.expert/explorer/testnet/tx/467d2ce5a9f9d1cda1d28e88dd6464a9a39b7f613ac82f0c998d750dcd55a19b"
     }
   ]
 }

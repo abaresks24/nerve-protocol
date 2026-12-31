@@ -104,10 +104,17 @@ export async function send(source: Keypair, op: xdr.Operation, label: string, co
   prepared.sign(source);
   const sent = await server.sendTransaction(prepared);
   if (sent.status === "ERROR") throw new ContractFailure(`send error: ${JSON.stringify(sent.errorResult?.toXDR("base64"))}`);
-  let res = await server.getTransaction(sent.hash);
+  // A dropped connection while polling must not lose a transaction that is already submitted.
+  const poll = async () => {
+    for (let k = 0; ; k++) {
+      try { return await server.getTransaction(sent.hash); }
+      catch (e) { if (k >= 8) throw e; await sleep(1500); }
+    }
+  };
+  let res = await poll();
   for (let i = 0; i < 60 && res.status === rpc.Api.GetTransactionStatus.NOT_FOUND; i++) {
     await sleep(1000);
-    res = await server.getTransaction(sent.hash);
+    res = await poll();
   }
   if (res.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
     // Re-simulate the signed transaction: with auth entries present the node enforces them and says why it fails.
